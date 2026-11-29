@@ -70,12 +70,15 @@ async function Ficha({ params }: Pick<PageProps<"/mascota/[id]">, "params">) {
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="flex min-w-0 flex-col gap-2 lg:sticky lg:top-24 lg:self-start">
-          <FotoMascota
-            mascota={mascota}
-            prioridad
-            sizes="(min-width: 1152px) 552px, (min-width: 1024px) 48vw, 100vw"
-            className="aspect-[4/3] w-full rounded-2xl"
-          />
+          <div className="relative p-2">
+            <div aria-hidden className="absolute inset-2 rotate-2 rounded-3xl bg-cta" />
+            <FotoMascota
+              mascota={mascota}
+              prioridad
+              sizes="(min-width: 1152px) 552px, (min-width: 1024px) 48vw, 100vw"
+              className="aspect-[4/3] w-full -rotate-1 rounded-3xl shadow-xl"
+            />
+          </div>
           {otrasFotos.length > 0 && (
             <div className="flex gap-2 overflow-x-auto">
               {otrasFotos.map((foto) => (
@@ -120,7 +123,7 @@ async function Ficha({ params }: Pick<PageProps<"/mascota/[id]">, "params">) {
             Ver mi compatibilidad
           </Link>
 
-          <section className="flex flex-col gap-2">
+          <section className="flex flex-col gap-2 rounded-3xl bg-card p-5 shadow-sm">
             <h2 className="text-xl font-bold">Personalidad</h2>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
               <dt className="text-muted-foreground">Con la gente</dt>
@@ -133,7 +136,7 @@ async function Ficha({ params }: Pick<PageProps<"/mascota/[id]">, "params">) {
           </section>
 
           {unDia && (
-            <section className="flex flex-col gap-2">
+            <section className="flex flex-col gap-2 rounded-3xl bg-card p-5 shadow-sm">
               <h2 className="text-xl font-bold">Un día con {nombre}</h2>
               <ol className="flex flex-col gap-2">
                 {unDia.map(({ hora, actividad }) => (
@@ -146,7 +149,7 @@ async function Ficha({ params }: Pick<PageProps<"/mascota/[id]">, "params">) {
             </section>
           )}
 
-          <section className="flex flex-col gap-2">
+          <section className="flex flex-col gap-2 rounded-3xl bg-card p-5 shadow-sm">
             <h2 className="text-xl font-bold">Convivencia</h2>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
               <dt className="text-muted-foreground">Con niños</dt>
@@ -160,7 +163,7 @@ async function Ficha({ params }: Pick<PageProps<"/mascota/[id]">, "params">) {
             </dl>
           </section>
 
-          <section className="flex flex-col gap-1 rounded-2xl bg-secondary p-5">
+          <section className="flex flex-col gap-1 rounded-3xl bg-secondary p-5">
             <h2 className="text-xl font-bold">Costo mensual estimado</h2>
             <p className="text-3xl font-extrabold">S/ {mascota.costoMensual}</p>
             <p className="text-muted-foreground">Alimento, vacunas y desparasitación.</p>

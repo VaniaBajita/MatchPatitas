@@ -141,7 +141,7 @@ export function Chat() {
       <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
           <Link href="/" aria-label="MatchPatitas, ir a la portada">
-            <Image src="/logo-matchpatitas.jpg" alt="" width={658} height={494} priority className="h-12 w-auto" />
+            <Image src="/logo-matchpatitas.jpg" alt="" width={658} height={494} priority className="h-12 w-auto mix-blend-multiply" />
           </Link>
           {empezado && (
             <Button variant="ghost" onClick={reiniciar}>
@@ -255,10 +255,21 @@ export function Chat() {
   );
 }
 
+const CARAS = ["/mascotas/cachorro-1.jpg", "/mascotas/michi.jpg", "/mascotas/copito.jpg", "/mascotas/luna.jpg"];
+
 function Bienvenida({ alEmpezar }: { alEmpezar: () => void }) {
   return (
-    <div className="flex flex-1 flex-col justify-center gap-4 py-8">
-      <h1 className="text-3xl font-extrabold">Encontremos a tu mascota ideal</h1>
+    <div className="relative isolate flex flex-1 flex-col justify-center gap-5 py-10">
+      <div aria-hidden className="absolute top-0 right-0 -z-10 size-64 rounded-full bg-cta/25 blur-3xl" />
+      <div aria-hidden className="absolute bottom-10 left-0 -z-10 size-56 rounded-full bg-brand-green/15 blur-3xl" />
+      <div className="flex -space-x-3">
+        {CARAS.map((foto) => (
+          <span key={foto} className="relative size-16 overflow-hidden rounded-full border-4 border-background shadow-md">
+            <Image src={foto} alt="" fill sizes="64px" className="object-cover" />
+          </span>
+        ))}
+      </div>
+      <h1 className="text-4xl font-extrabold text-balance">Encontremos a tu mascota ideal</h1>
       <p className="text-lg">
         Te haré unas preguntas sobre tu hogar, tu rutina, tu forma de ser, tu experiencia y tu
         presupuesto. Toma unos minutos, y puedes responder con los botones o escribiendo.

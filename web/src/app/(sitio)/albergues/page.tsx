@@ -8,6 +8,8 @@ import {
   ListOrdered,
   Video,
 } from "lucide-react";
+import { Huellita } from "@/components/decoracion/huellita";
+import { Ola } from "@/components/decoracion/ola";
 
 export const metadata: Metadata = {
   title: "Para albergues y rescatistas · MatchPatitas",
@@ -55,11 +57,16 @@ const FICHA = [
 
 export default function PaginaAlbergues() {
   return (
-    <main>
-      <section className="bg-gradient-to-b from-secondary/70 to-background">
-        <div className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-14 text-center">
-          <p className="font-bold text-primary">Para albergues y rescatistas</p>
-          <h1 className="text-4xl leading-tight font-extrabold text-balance">
+    <main className="overflow-x-clip">
+      <section className="relative overflow-clip bg-naranja-suave">
+        <Huellita className="absolute top-8 left-[8%] size-14 -rotate-12 text-cta/50" />
+        <Huellita className="absolute right-[7%] bottom-6 size-16 rotate-12 text-brand-green/20" />
+        <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-4 px-4 pt-14 pb-8 text-center">
+          <p className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-1.5 font-bold text-primary">
+            <Huellita className="size-4" />
+            Para albergues y rescatistas
+          </p>
+          <h1 className="text-4xl leading-tight font-extrabold text-balance sm:text-5xl">
             Que cada adopción sea la definitiva
           </h1>
           <p className="text-lg text-muted-foreground">
@@ -68,12 +75,24 @@ export default function PaginaAlbergues() {
           </p>
         </div>
       </section>
+      <Ola className="-mt-px rotate-180 text-naranja-suave" />
 
       <section aria-label="Beneficios" className="mx-auto max-w-6xl px-4 py-10">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {BENEFICIOS.map(({ icono: Icono, titulo, texto }) => (
-            <li key={titulo} className="flex flex-col gap-3 rounded-2xl border p-6">
-              <Icono className="size-8 text-primary" aria-hidden />
+          {BENEFICIOS.map(({ icono: Icono, titulo, texto }, i) => (
+            <li
+              key={titulo}
+              className="aparecer flex flex-col gap-3 rounded-3xl bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+            >
+              <span
+                className={
+                  i % 2 === 0
+                    ? "flex size-14 rotate-3 items-center justify-center rounded-2xl bg-primary text-primary-foreground"
+                    : "flex size-14 -rotate-3 items-center justify-center rounded-2xl bg-cta text-cta-foreground"
+                }
+              >
+                <Icono className="size-7" aria-hidden />
+              </span>
               <h2 className="text-lg font-bold">{titulo}</h2>
               <p className="text-muted-foreground">{texto}</p>
             </li>
@@ -81,8 +100,9 @@ export default function PaginaAlbergues() {
         </ul>
       </section>
 
-      <section aria-labelledby="titulo-verificacion" className="bg-secondary/50">
-        <div className="mx-auto max-w-4xl px-4 py-14">
+      <Ola className="text-secondary" />
+      <section aria-labelledby="titulo-verificacion" className="bg-secondary">
+        <div className="aparecer mx-auto max-w-4xl px-4 py-12">
           <h2 id="titulo-verificacion" className="text-2xl font-bold sm:text-3xl">
             Cómo te asocias
           </h2>
@@ -101,6 +121,7 @@ export default function PaginaAlbergues() {
           </ol>
         </div>
       </section>
+      <Ola className="-mt-px rotate-180 text-secondary" />
 
       <section id="registrar" aria-labelledby="titulo-registrar" className="mx-auto max-w-4xl scroll-mt-20 px-4 py-14">
         <h2 id="titulo-registrar" className="text-2xl font-bold sm:text-3xl">
@@ -110,7 +131,7 @@ export default function PaginaAlbergues() {
           Desde tu panel llenas su ficha con un formulario guiado, que puedes guardar como borrador. Cuando
           la ficha está completa, la mascota entra al matching y avisamos a los adoptantes compatibles.
         </p>
-        <div className="mt-6 grid gap-6 rounded-2xl border p-6 sm:grid-cols-[auto_1fr]">
+        <div className="aparecer mt-6 grid gap-6 rounded-3xl bg-card p-6 shadow-sm sm:grid-cols-[auto_1fr]">
           <Gauge className="size-10 text-primary" aria-hidden />
           <div>
             <h3 className="font-bold">Lo que incluye la ficha</h3>

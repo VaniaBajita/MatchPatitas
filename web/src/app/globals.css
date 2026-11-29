@@ -14,6 +14,7 @@
   --color-brand-orange: var(--brand-orange);
   --color-cta: var(--cta);
   --color-cta-foreground: var(--cta-foreground);
+  --color-naranja-suave: var(--naranja-suave);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -60,7 +61,9 @@
   --brand-orange: #ffa731;
   --cta: var(--brand-orange);
   --cta-foreground: #402500;
-  --background: oklch(1 0 0);
+  /* Fondo crema y bandas suaves de verde y naranja; las tarjetas quedan blancas. */
+  --background: #fff8ef;
+  --naranja-suave: #ffefd9;
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -68,15 +71,16 @@
   --popover-foreground: oklch(0.145 0 0);
   --primary: #2a7650;
   --primary-foreground: #ffffff;
-  --secondary: #eaf4ee;
+  --secondary: #e6f3ea;
   --secondary-foreground: #1f5a3c;
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted: #f4ebdf;
+  /* Gris cálido: 5.7:1 sobre el crema. */
+  --muted-foreground: #6b6259;
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: #ecdfcf;
+  --input: #e3d3bf;
   --ring: var(--brand-green);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -126,6 +130,40 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+@theme {
+  --animate-flotar: flotar 5s ease-in-out infinite;
+
+  @keyframes flotar {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+}
+
+/* Aparición al entrar en pantalla, ligada al scroll y sin JavaScript. Sin
+   soporte de animation-timeline, o con movimiento reducido, el contenido
+   simplemente se muestra. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .aparecer {
+      animation: aparecer linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
 }
 
 @layer base {

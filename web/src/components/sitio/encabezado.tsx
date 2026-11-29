@@ -17,7 +17,8 @@ export function Encabezado() {
     <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2">
         <Link href="/" aria-label="MatchPatitas, inicio" className="shrink-0">
-          <Image src="/logo-matchpatitas.jpg" alt="" width={658} height={494} priority className="h-12 w-auto" />
+          {/* El logo es un JPEG con fondo blanco: multiply lo funde con el fondo crema. */}
+          <Image src="/logo-matchpatitas.jpg" alt="" width={658} height={494} priority className="h-12 w-auto mix-blend-multiply" />
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
           {ENLACES.map(({ href, texto }) => (

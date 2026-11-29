@@ -27,7 +27,7 @@ const COLUMNAS = [
 
 export function Pie() {
   return (
-    <footer className="border-t bg-secondary/60">
+    <footer className="bg-secondary">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-2">
           <p className="text-xl font-extrabold text-primary">MatchPatitas</p>

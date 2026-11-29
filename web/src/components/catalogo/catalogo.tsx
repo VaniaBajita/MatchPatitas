@@ -88,7 +88,7 @@ export function Catalogo() {
       </div>
 
       {!matches && (
-        <div className="flex flex-col gap-3 rounded-2xl bg-secondary p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-3xl bg-naranja-suave p-5 sm:flex-row sm:items-center sm:justify-between">
           <p>Haz el test y te mostramos tu porcentaje de compatibilidad con cada una.</p>
           <Link href="/chat" className={buttonVariants({ variant: "cta" })}>
             Ver mi compatibilidad
@@ -110,7 +110,7 @@ export function Catalogo() {
               <li key={mascota.id}>
                 <Link
                   href={`/mascota/${mascota.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border transition-shadow hover:shadow-md"
+                  className="group flex h-full flex-col overflow-hidden rounded-3xl bg-card shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
                 >
                   <FotoMascota
                     mascota={mascota}

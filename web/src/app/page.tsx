@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 // Portada provisional: muestra la marca mientras se construye el Flujo 1.
 export default function Home() {
@@ -16,9 +17,9 @@ export default function Home() {
       <p className="max-w-sm text-lg text-muted-foreground">
         Adopta con la cabeza, no solo con el corazón.
       </p>
-      <Button variant="cta" size="lg">
+      <Link href="/chat" className={buttonVariants({ variant: "cta", size: "lg" })}>
         Encontrar mi mascota ideal
-      </Button>
+      </Link>
     </main>
   );
 }

@@ -1,0 +1,54 @@
+import { google } from "@ai-sdk/google";
+import { generateText, Output } from "ai";
+import { CAMPOS, faltantes, type PerfilParcial } from "./campos";
+import { turnoIaSchema, type MensajeChat, type RespuestaChat } from "./esquema";
+
+// Flash-Lite: en el nivel gratuito de Gemini es el que más consultas diarias permite.
+const MODELO = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+
+/** Mensajes recientes que ve la IA: alcanzan para seguir el hilo sin gastar de más. */
+const HISTORIAL = 16;
+
+const INSTRUCCIONES = `Eres el asistente de MatchPatitas, una plataforma peruana de adopción responsable de mascotas. Conversas con una persona que quiere adoptar para conocer su hogar, su rutina, su experiencia y su presupuesto. Con esos datos, otro sistema calcula qué mascotas encajan con ella: tú no recomiendas mascotas ni decides si alguien puede adoptar.
+
+Cómo conversar:
+- Escribe en español neutro, tratando de «tú», con calidez y brevedad: dos oraciones como máximo.
+- Haz una sola pregunta por mensaje.
+- Si la respuesta es ambigua o muestra un riesgo (muchas horas fuera de casa, poco espacio para un perro grande, un presupuesto justo, una vivienda que no permite mascotas), profundiza en ese punto con una pregunta de seguimiento antes de cambiar de tema.
+- Si no, pregunta por el primer dato pendiente de la lista.
+- No juzgues ni uses palabras como «rechazado». No prometas ninguna mascota.
+- Si la persona pregunta algo fuera del tema, respóndelo en una frase y vuelve a la conversación.
+
+Cómo llenar «datos»:
+- Anota solo lo que la persona dijo con claridad en su último mensaje. Lo que no dijo va en null; no supongas.
+- En las listas (otras mascotas, alergias, especies buscadas) usa [] cuando dijo que no hay ninguna, y null si no habló del tema.
+- Convierte lo que diga a un número cuando el dato lo pida: horas sola al día, soles al mes, edad en años.`;
+
+export async function turnoConIa(
+  mensajes: MensajeChat[],
+  perfil: PerfilParcial,
+): Promise<RespuestaChat> {
+  const pendientes = faltantes(perfil)
+    .map((campo) => `- ${campo}: ${CAMPOS[campo].pregunta}`)
+    .join("\n");
+  const conversacion = mensajes
+    .slice(-HISTORIAL)
+    .map((m) => `${m.autor === "persona" ? "Persona" : "Asistente"}: ${m.texto}`)
+    .join("\n");
+
+  const { output } = await generateText({
+    model: google(MODELO),
+    system: INSTRUCCIONES,
+    prompt: `Datos que ya tienes: ${JSON.stringify(perfil)}\n\nDatos pendientes, en orden:\n${pendientes}\n\nConversación:\n${conversacion}`,
+    output: Output.object({ schema: turnoIaSchema }),
+    // Si Gemini no responde a tiempo o se acaba la cuota, el chat sigue con
+    // botones: reintentar solo haría esperar más a la persona.
+    maxRetries: 0,
+    timeout: 15_000,
+  });
+
+  const datos = Object.fromEntries(
+    Object.entries(output.datos).filter(([, valor]) => valor !== null),
+  ) as PerfilParcial;
+  return { modo: "ia", datos, mensaje: output.mensaje, campo: output.campo };
+}

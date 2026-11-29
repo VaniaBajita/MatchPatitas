@@ -17,11 +17,11 @@ import type {
 const FACTORES = (Object.keys(PESOS) as FactorId[]).sort((a, b) => PESOS[b] - PESOS[a]);
 const PESO_TOTAL = Object.values(PESOS).reduce((suma, peso) => suma + peso, 0);
 
-export function calcularMatch(
+export function calcularMatch<M extends Mascota>(
   perfil: PerfilAdoptante,
-  mascota: Mascota,
+  mascota: M,
   penalizacion = 0,
-): ResultadoMatch {
+): ResultadoMatch<M> {
   const factores: Factor[] = FACTORES.map((id) => ({
     id,
     peso: PESOS[id],
@@ -59,10 +59,10 @@ function motivoExclusion(perfil: PerfilAdoptante, mascota: Mascota): Exclusion["
   return null;
 }
 
-export function rankear(perfil: PerfilAdoptante, mascotas: Mascota[]): Ranking {
+export function rankear<M extends Mascota>(perfil: PerfilAdoptante, mascotas: M[]): Ranking<M> {
   const riesgo = evaluarRiesgo(perfil);
-  const resultados: ResultadoMatch[] = [];
-  const excluidas: Exclusion[] = [];
+  const resultados: ResultadoMatch<M>[] = [];
+  const excluidas: Exclusion<M>[] = [];
 
   for (const mascota of mascotas) {
     const motivo = motivoExclusion(perfil, mascota);

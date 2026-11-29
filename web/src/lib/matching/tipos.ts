@@ -80,8 +80,8 @@ export interface Razon {
   texto: string;
 }
 
-export interface ResultadoMatch {
-  mascota: Mascota;
+export interface ResultadoMatch<M extends Mascota = Mascota> {
+  mascota: M;
   porcentaje: number;
   buenMatch: boolean;
   factores: Factor[];
@@ -90,14 +90,14 @@ export interface ResultadoMatch {
   debesSaber: string | null;
 }
 
-export interface Exclusion {
-  mascota: Mascota;
+export interface Exclusion<M extends Mascota = Mascota> {
+  mascota: M;
   motivo: "alergia" | "especie_no_buscada";
 }
 
-export interface Ranking {
+export interface Ranking<M extends Mascota = Mascota> {
   riesgo: Riesgo;
-  resultados: ResultadoMatch[];
-  excluidas: Exclusion[];
+  resultados: ResultadoMatch<M>[];
+  excluidas: Exclusion<M>[];
   hayBuenMatch: boolean;
 }

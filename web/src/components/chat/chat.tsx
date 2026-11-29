@@ -1,0 +1,264 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { RotateCcw, SendHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { BarraProgreso } from "@/components/chat/barra-progreso";
+import { Resultados } from "@/components/chat/resultados";
+import {
+  CAMPOS,
+  conDato,
+  estaCompleto,
+  faltantes,
+  opcionesDe,
+  type Campo,
+  type Opcion,
+  type PerfilParcial,
+} from "@/lib/chat/campos";
+import type { RespuestaChat } from "@/lib/chat/esquema";
+import { cn } from "@/lib/utils";
+
+interface Burbuja {
+  autor: "asistente" | "persona";
+  texto: string;
+  /** Dato que pregunta: sus botones se muestran mientras siga pendiente. */
+  campo?: Campo | null;
+}
+
+interface EstadoChat {
+  empezado: boolean;
+  burbujas: Burbuja[];
+  perfil: PerfilParcial;
+}
+
+// El avance se guarda en el dispositivo para retomar donde quedó.
+const CLAVE = "matchpatitas:test:v1";
+const INICIAL: EstadoChat = { empezado: false, burbujas: [], perfil: {} };
+/** La IA ve solo los últimos mensajes; no hace falta mandar más. */
+const MENSAJES_A_ENVIAR = 20;
+
+const CIERRE = "¡Gracias! Con lo que me contaste, estas son las mascotas que mejor encajan contigo:";
+const SIN_ENTENDER = "No logré entender tu respuesta. Elige una de estas opciones para seguir:";
+
+function cargar(): EstadoChat {
+  try {
+    const guardado = localStorage.getItem(CLAVE);
+    return guardado ? (JSON.parse(guardado) as EstadoChat) : INICIAL;
+  } catch {
+    return INICIAL;
+  }
+}
+
+/** La siguiente pregunta pendiente, o el cierre si ya están todos los datos. */
+function siguiente(perfil: PerfilParcial): Burbuja {
+  const [campo] = faltantes(perfil);
+  return campo
+    ? { autor: "asistente", texto: CAMPOS[campo].pregunta, campo }
+    : { autor: "asistente", texto: CIERRE };
+}
+
+export function Chat() {
+  const [estado, setEstado] = useState(cargar);
+  const [texto, setTexto] = useState("");
+  const [pensando, setPensando] = useState(false);
+  const final = useRef<HTMLDivElement>(null);
+
+  const { empezado, burbujas, perfil } = estado;
+  const completo = estaCompleto(perfil);
+  const ultima = burbujas.at(-1);
+  const campoActual = !completo && ultima?.autor === "asistente" ? ultima.campo : undefined;
+  // Si la IA ya sacó ese dato del texto, no se repiten sus botones.
+  const pendiente = campoActual && perfil[campoActual] === undefined ? campoActual : undefined;
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(estado));
+    } catch {
+      // Sin almacenamiento el test sigue; solo no se podrá retomar.
+    }
+  }, [estado]);
+
+  useEffect(() => {
+    final.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [burbujas.length, pensando]);
+
+  function empezar() {
+    setEstado({ empezado: true, burbujas: [siguiente({})], perfil: {} });
+  }
+
+  function reiniciar() {
+    if (window.confirm("¿Quieres empezar el test de nuevo? Se borrarán tus respuestas.")) {
+      setEstado(INICIAL);
+    }
+  }
+
+  function elegir(campo: Campo, opcion: Opcion<Campo>) {
+    setEstado((e) => {
+      const nuevo = conDato(e.perfil, campo, opcion.valor);
+      return {
+        ...e,
+        perfil: nuevo,
+        burbujas: [...e.burbujas, { autor: "persona", texto: opcion.etiqueta }, siguiente(nuevo)],
+      };
+    });
+  }
+
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const mensaje = texto.trim();
+    if (!mensaje || pensando) return;
+
+    const conMensaje: Burbuja[] = [...burbujas, { autor: "persona", texto: mensaje }];
+    setEstado({ ...estado, burbujas: conMensaje });
+    setTexto("");
+    setPensando(true);
+
+    let respuesta: RespuestaChat = { modo: "guion" };
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mensajes: conMensaje.slice(-MENSAJES_A_ENVIAR).map(({ autor, texto }) => ({ autor, texto })),
+          perfil,
+        }),
+      });
+      if (res.ok) respuesta = await res.json();
+    } catch {
+      // Sin conexión: se sigue con botones.
+    }
+
+    setEstado((e) => {
+      if (respuesta.modo === "guion") {
+        const [campo] = faltantes(e.perfil);
+        return { ...e, burbujas: [...e.burbujas, { autor: "asistente", texto: SIN_ENTENDER, campo }] };
+      }
+      const nuevo = { ...e.perfil, ...respuesta.datos };
+      const sigue: Burbuja =
+        estaCompleto(nuevo) || !respuesta.mensaje.trim()
+          ? siguiente(nuevo)
+          : { autor: "asistente", texto: respuesta.mensaje, campo: respuesta.campo };
+      return { ...e, perfil: nuevo, burbujas: [...e.burbujas, sigue] };
+    });
+    setPensando(false);
+  }
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col">
+      <header className="sticky top-0 z-10 flex flex-col gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur">
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/" aria-label="MatchPatitas, ir a la portada">
+            <Image src="/logo-matchpatitas.jpg" alt="" width={658} height={494} className="h-10 w-auto" />
+          </Link>
+          {empezado && (
+            <Button variant="ghost" onClick={reiniciar}>
+              <RotateCcw data-icon="inline-start" aria-hidden />
+              Empezar de nuevo
+            </Button>
+          )}
+        </div>
+        {empezado && <BarraProgreso perfil={perfil} />}
+      </header>
+
+      <main className="flex flex-1 flex-col gap-3 px-4 py-4">
+        {!empezado ? (
+          <Bienvenida alEmpezar={empezar} />
+        ) : (
+          <>
+            <div className="flex flex-col gap-3" aria-live="polite">
+              {burbujas.map((burbuja, i) => (
+                <Mensaje key={i} burbuja={burbuja} />
+              ))}
+              {pensando && (
+                <p className="max-w-[85%] self-start rounded-2xl rounded-tl-sm bg-secondary px-4 py-2.5 text-secondary-foreground">
+                  <span className="animate-pulse">Escribiendo…</span>
+                </p>
+              )}
+            </div>
+
+            {pendiente && !pensando && (
+              <>
+                {CAMPOS[pendiente].porQue && (
+                  <details className="text-sm text-muted-foreground">
+                    <summary className="cursor-pointer py-2">¿Por qué te pregunto esto?</summary>
+                    <p>{CAMPOS[pendiente].porQue}</p>
+                  </details>
+                )}
+                <div className="flex flex-wrap gap-2">
+                  {opcionesDe(pendiente).map((opcion) => (
+                    <Button
+                      key={opcion.etiqueta}
+                      variant="outline"
+                      className="rounded-full"
+                      onClick={() => elegir(pendiente, opcion)}
+                    >
+                      {opcion.etiqueta}
+                    </Button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {completo && <Resultados perfil={perfil} />}
+          </>
+        )}
+        <div ref={final} />
+      </main>
+
+      {empezado && !completo && (
+        <form onSubmit={enviar} className="sticky bottom-0 flex gap-2 border-t bg-background px-4 py-3">
+          <Input
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            placeholder="O escribe tu respuesta…"
+            aria-label="Tu respuesta"
+            maxLength={500}
+            disabled={pensando}
+            className="h-11 text-base"
+          />
+          <Button type="submit" size="icon" aria-label="Enviar" disabled={pensando || !texto.trim()}>
+            <SendHorizontal aria-hidden />
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function Bienvenida({ alEmpezar }: { alEmpezar: () => void }) {
+  return (
+    <div className="flex flex-1 flex-col justify-center gap-4 py-8">
+      <h1 className="text-2xl font-bold">Encontremos a tu mascota ideal</h1>
+      <p>
+        Te haré unas preguntas sobre tu hogar, tu rutina, tu experiencia y tu presupuesto. Toma
+        unos minutos, y puedes responder con los botones o escribiendo.
+      </p>
+      <p className="text-sm text-muted-foreground">
+        Usamos tus respuestas solo para recomendarte mascotas, según la Ley 29733 de Protección de
+        Datos Personales. Al empezar, aceptas este uso.
+      </p>
+      <Button variant="cta" size="lg" onClick={alEmpezar} className="self-start">
+        Empezar el test
+      </Button>
+    </div>
+  );
+}
+
+function Mensaje({ burbuja }: { burbuja: Burbuja }) {
+  const esPersona = burbuja.autor === "persona";
+  return (
+    <p
+      className={cn(
+        "max-w-[85%] rounded-2xl px-4 py-2.5",
+        esPersona
+          ? "self-end rounded-tr-sm bg-primary text-primary-foreground"
+          : "self-start rounded-tl-sm bg-secondary text-secondary-foreground",
+      )}
+    >
+      {burbuja.texto}
+    </p>
+  );
+}

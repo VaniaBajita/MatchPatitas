@@ -34,6 +34,11 @@ function espacioDelHogar(p: PerfilAdoptante): number {
   return Math.max(0, Math.min(2, porVivienda + porEspacio));
 }
 
+/** 0 si la energía de la mascota es justo el ritmo de la persona; sirve para desempatar. */
+export function distanciaDeRitmo(p: PerfilAdoptante, m: Mascota): number {
+  return Math.abs(NIVEL[p.tiempoActividad] - NIVEL[m.energia]);
+}
+
 export function experienciaRequerida(m: Mascota): number {
   if (m.requiereExperiencia) return 2;
   return m.edadMeses < MESES_CACHORRO ? 1 : 0;

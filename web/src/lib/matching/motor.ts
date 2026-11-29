@@ -1,4 +1,4 @@
-import { PUNTAJES } from "./factores";
+import { PUNTAJES, distanciaDeRitmo } from "./factores";
 import { PESOS, UMBRAL_BUEN_MATCH } from "./parametros";
 import { evaluarRiesgo } from "./riesgo";
 import { aviso, razon } from "./textos";
@@ -70,8 +70,13 @@ export function rankear<M extends Mascota>(perfil: PerfilAdoptante, mascotas: M[
     else resultados.push(calcularMatch(perfil, mascota, riesgo.penalizacion));
   }
 
+  // A igual porcentaje va primero la mascota cuya energía se parece más al ritmo
+  // de la persona; si aún empatan, el orden alfabético deja el ranking estable.
   resultados.sort(
-    (a, b) => b.porcentaje - a.porcentaje || a.mascota.nombre.localeCompare(b.mascota.nombre, "es"),
+    (a, b) =>
+      b.porcentaje - a.porcentaje ||
+      distanciaDeRitmo(perfil, a.mascota) - distanciaDeRitmo(perfil, b.mascota) ||
+      a.mascota.nombre.localeCompare(b.mascota.nombre, "es"),
   );
   return { riesgo, resultados, excluidas, hayBuenMatch: resultados.some((r) => r.buenMatch) };
 }

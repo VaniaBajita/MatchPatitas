@@ -45,7 +45,9 @@ const datosIa = Object.fromEntries(
 export const turnoIaSchema = z.object({
   datos: z
     .object(datosIa)
-    .describe("Solo lo que la persona dijo claramente en su último mensaje; null en todo lo demás"),
+    .describe(
+      "Lo que la persona dijo claramente en su último mensaje, incluidas las correcciones a datos que ya tenías; null en todo lo demás",
+    ),
   mensaje: z.string().describe("Tu respuesta: un comentario breve y una sola pregunta"),
   campo: z
     .enum(ORDEN)

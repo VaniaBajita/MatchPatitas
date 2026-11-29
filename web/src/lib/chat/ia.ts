@@ -21,6 +21,7 @@ Cómo conversar:
 
 Cómo llenar «datos»:
 - Anota solo lo que la persona dijo con claridad en su último mensaje. Lo que no dijo va en null; no supongas.
+- Si su respuesta corrige o precisa un dato que ya tienes, devuelve el valor corregido. Por ejemplo, si cuenta que alguien más se queda en casa, recalcula las horas que la mascota pasaría sola.
 - En las listas (otras mascotas, alergias, especies buscadas) usa [] cuando dijo que no hay ninguna, y null si no habló del tema.
 - Convierte lo que diga a un número cuando el dato lo pida: horas sola al día, soles al mes, edad en años.`;
 

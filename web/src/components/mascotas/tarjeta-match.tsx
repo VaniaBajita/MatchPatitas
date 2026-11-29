@@ -1,14 +1,16 @@
 import Link from "next/link";
 import {
+  Check,
   Clock,
   GraduationCap,
   House,
+  Plus,
   Users,
   Wallet,
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { AnilloMatch } from "@/components/mascotas/anillo-match";
 import { FotoMascota } from "@/components/mascotas/foto-mascota";
@@ -25,7 +27,18 @@ const ICONO_FACTOR: Record<FactorId, LucideIcon> = {
   presupuesto: Wallet,
 };
 
-export function TarjetaMatch({ resultado }: { resultado: ResultadoMatch<MascotaCatalogo> }) {
+export function TarjetaMatch({
+  resultado,
+  comparando,
+  puedeComparar,
+  alComparar,
+}: {
+  resultado: ResultadoMatch<MascotaCatalogo>;
+  comparando: boolean;
+  /** Falso cuando ya hay el máximo elegido y esta no es una de ellas. */
+  puedeComparar: boolean;
+  alComparar: () => void;
+}) {
   const { mascota, porcentaje, buenMatch, razones, debesSaber } = resultado;
 
   return (
@@ -62,10 +75,19 @@ export function TarjetaMatch({ resultado }: { resultado: ResultadoMatch<MascotaC
           </p>
         )}
       </CardContent>
-      <CardFooter>
+      <CardFooter className="gap-2">
         <Link href={`/mascota/${mascota.id}`} className={buttonVariants({ variant: "outline" })}>
           Ver ficha
         </Link>
+        <Button
+          variant={comparando ? "secondary" : "ghost"}
+          aria-pressed={comparando}
+          disabled={!puedeComparar}
+          onClick={alComparar}
+        >
+          {comparando ? <Check data-icon="inline-start" aria-hidden /> : <Plus data-icon="inline-start" aria-hidden />}
+          Comparar
+        </Button>
       </CardFooter>
     </Card>
   );

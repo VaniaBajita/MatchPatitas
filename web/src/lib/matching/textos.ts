@@ -3,6 +3,15 @@ import type { Especie, FactorId, Mascota, Nivel, PerfilAdoptante, Vivienda } fro
 
 // Frases fijas por factor: el porcentaje y sus razones no dependen de la IA.
 
+export const NOMBRE_FACTOR: Record<FactorId, string> = {
+  espacio: "Espacio y vivienda",
+  tiempo: "Tiempo y compañía",
+  energia: "Energía y actividad",
+  experiencia: "Experiencia",
+  convivencia: "Convivencia",
+  presupuesto: "Presupuesto",
+};
+
 const VIVIENDA: Record<Vivienda, string> = {
   departamento: "departamento",
   casa_sin_patio: "casa",

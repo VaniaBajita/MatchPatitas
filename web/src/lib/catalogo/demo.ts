@@ -1,7 +1,8 @@
 import type { Albergue, MascotaCatalogo } from "./tipos";
 
 // Datos de demostración hasta tener la base de datos. Fabio es el cachorro real
-// que va a la exposición; los albergues y las demás mascotas son ficticios.
+// que va a la exposición; los albergues y las demás mascotas son ficticios, con
+// fotos de Pexels (créditos en docs/creditos-fotos.md).
 
 const BARRANCO: Albergue = { id: "barranco", nombre: "Patitas de Barranco", distrito: "Barranco", verificado: true };
 const SAN_MIGUEL: Albergue = { id: "san-miguel", nombre: "Huellitas San Miguel", distrito: "San Miguel", verificado: true };
@@ -55,7 +56,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     costoMensual: 120,
     debesSaber: "Necesita dos paseos al día.",
     descripcion: "Tranquila en casa y feliz en la calle. Camina bien con correa y adora a los niños.",
-    fotos: [],
+    fotos: ["/mascotas/luna.jpg"],
     albergue: SAN_MIGUEL,
     unDia: [
       { hora: "7:00", actividad: "Paseo de 20 minutos" },
@@ -80,7 +81,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     costoMensual: 180,
     debesSaber: "Está aprendiendo a caminar con correa sin jalar.",
     descripcion: "Atlético y leal. Ideal para alguien que corra o salga al parque todos los días.",
-    fotos: [],
+    fotos: ["/mascotas/rocky.jpg"],
     albergue: LOS_OLIVOS,
   },
   {
@@ -98,7 +99,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     costoMensual: 110,
     debesSaber: "Es senior: necesita control veterinario cada seis meses.",
     descripcion: "Abuelita dulce y dormilona. Se lleva bien con todos y solo pide una cama blandita.",
-    fotos: [],
+    fotos: ["/mascotas/canela.jpg"],
     albergue: BARRANCO,
   },
   {
@@ -116,7 +117,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     costoMensual: 90,
     debesSaber: "Tiene mucha energía para su tamaño: necesita jugar todos los días.",
     descripcion: "Pequeño pero incansable. Aprende rápido y le encantan los juguetes que suenan.",
-    fotos: [],
+    fotos: ["/mascotas/toby.jpg"],
     albergue: SAN_MIGUEL,
   },
   {
@@ -133,7 +134,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     requiereExperiencia: false,
     costoMensual: 170,
     descripcion: "Grandote y bonachón. Rescatado hace poco, todavía estamos conociendo cómo se lleva con otros animales.",
-    fotos: [],
+    fotos: ["/mascotas/max.jpg"],
     albergue: LOS_OLIVOS,
   },
   {
@@ -151,7 +152,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     costoMensual: 130,
     debesSaber: "Se asusta con los ruidos fuertes; necesita paciencia y rutina.",
     descripcion: "Inteligente y muy apegada a su persona. Con confianza, es la compañera perfecta para salir a correr.",
-    fotos: [],
+    fotos: ["/mascotas/kira.jpg"],
     albergue: BARRANCO,
   },
   {
@@ -168,7 +169,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     requiereExperiencia: false,
     costoMensual: 80,
     descripcion: "Calmado y casero. Perfecto para departamento: un paseo corto y a descansar a tu lado.",
-    fotos: [],
+    fotos: ["/mascotas/bruno.jpg"],
     albergue: SAN_MIGUEL,
   },
   {
@@ -185,7 +186,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     requiereExperiencia: false,
     costoMensual: 70,
     descripcion: "Gato tranquilo que disfruta del sol en la ventana y de las caricias en la noche.",
-    fotos: [],
+    fotos: ["/mascotas/michi.jpg"],
     albergue: LOS_OLIVOS,
     unDia: [
       { hora: "7:00", actividad: "Desayuno y aseo" },
@@ -209,7 +210,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     costoMensual: 75,
     debesSaber: "Es juguetona: necesita rascador y ventanas con malla.",
     descripcion: "Gatita traviesa que creció con perros. Siempre lista para perseguir lo que se mueva.",
-    fotos: [],
+    fotos: ["/mascotas/nala.jpg"],
     albergue: BARRANCO,
   },
   {
@@ -227,7 +228,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     costoMensual: 80,
     debesSaber: "Prefiere casas tranquilas, sin perros.",
     descripcion: "Señorial y sereno. Ideal para alguien que trabaja fuera y quiere un compañero independiente.",
-    fotos: [],
+    fotos: ["/mascotas/simon.jpg"],
     albergue: SAN_MIGUEL,
   },
   {
@@ -244,7 +245,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     requiereExperiencia: false,
     costoMensual: 70,
     descripcion: "Tímida al principio y muy cariñosa cuando toma confianza.",
-    fotos: [],
+    fotos: ["/mascotas/mora.jpg"],
     albergue: LOS_OLIVOS,
   },
   {
@@ -262,7 +263,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     costoMensual: 80,
     debesSaber: "Es cachorra: le faltan vacunas y la esterilización.",
     descripcion: "Bolita de pelos curiosa. Ya usa su arenero y ronronea apenas la cargas.",
-    fotos: [],
+    fotos: ["/mascotas/pelusa.jpg"],
     albergue: BARRANCO,
   },
   {
@@ -280,7 +281,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     costoMensual: 70,
     debesSaber: "Necesita heno fresco a diario y varias horas fuera de su jaula.",
     descripcion: "Conejo sociable que sale a saludar cuando escucha su nombre.",
-    fotos: [],
+    fotos: ["/mascotas/copito.jpg"],
     albergue: SAN_MIGUEL,
   },
   {
@@ -297,7 +298,7 @@ export const MASCOTAS: MascotaCatalogo[] = [
     requiereExperiencia: false,
     costoMensual: 65,
     descripcion: "Tranquila y suave como su nombre. Le gusta que la acaricien detrás de las orejas.",
-    fotos: [],
+    fotos: ["/mascotas/nube.jpg"],
     albergue: LOS_OLIVOS,
   },
 ];

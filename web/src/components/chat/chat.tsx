@@ -4,10 +4,17 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { RotateCcw, SendHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BarraProgreso } from "@/components/chat/barra-progreso";
 import { Resultados } from "@/components/chat/resultados";
+import {
+  INICIAL,
+  MAX_COMPARAR,
+  cargarEstado,
+  guardarEstado,
+  type Burbuja,
+} from "@/lib/chat/almacen";
 import {
   CAMPOS,
   conDato,
@@ -21,36 +28,11 @@ import {
 import type { RespuestaChat } from "@/lib/chat/esquema";
 import { cn } from "@/lib/utils";
 
-interface Burbuja {
-  autor: "asistente" | "persona";
-  texto: string;
-  /** Dato que pregunta: sus botones se muestran mientras siga pendiente. */
-  campo?: Campo | null;
-}
-
-interface EstadoChat {
-  empezado: boolean;
-  burbujas: Burbuja[];
-  perfil: PerfilParcial;
-}
-
-// El avance se guarda en el dispositivo para retomar donde quedó.
-const CLAVE = "matchpatitas:test:v1";
-const INICIAL: EstadoChat = { empezado: false, burbujas: [], perfil: {} };
 /** La IA ve solo los últimos mensajes; no hace falta mandar más. */
 const MENSAJES_A_ENVIAR = 20;
 
 const CIERRE = "¡Gracias! Con lo que me contaste, estas son las mascotas que mejor encajan contigo:";
 const SIN_ENTENDER = "No logré entender tu respuesta. Elige una de estas opciones para seguir:";
-
-function cargar(): EstadoChat {
-  try {
-    const guardado = localStorage.getItem(CLAVE);
-    return guardado ? (JSON.parse(guardado) as EstadoChat) : INICIAL;
-  } catch {
-    return INICIAL;
-  }
-}
 
 /** La siguiente pregunta pendiente, o el cierre si ya están todos los datos. */
 function siguiente(perfil: PerfilParcial): Burbuja {
@@ -61,12 +43,12 @@ function siguiente(perfil: PerfilParcial): Burbuja {
 }
 
 export function Chat() {
-  const [estado, setEstado] = useState(cargar);
+  const [estado, setEstado] = useState(cargarEstado);
   const [texto, setTexto] = useState("");
   const [pensando, setPensando] = useState(false);
   const final = useRef<HTMLDivElement>(null);
 
-  const { empezado, burbujas, perfil } = estado;
+  const { empezado, burbujas, perfil, comparar } = estado;
   const completo = estaCompleto(perfil);
   const ultima = burbujas.at(-1);
   const campoActual = !completo && ultima?.autor === "asistente" ? ultima.campo : undefined;
@@ -74,11 +56,7 @@ export function Chat() {
   const pendiente = campoActual && perfil[campoActual] === undefined ? campoActual : undefined;
 
   useEffect(() => {
-    try {
-      localStorage.setItem(CLAVE, JSON.stringify(estado));
-    } catch {
-      // Sin almacenamiento el test sigue; solo no se podrá retomar.
-    }
+    guardarEstado(estado);
   }, [estado]);
 
   useEffect(() => {
@@ -86,7 +64,14 @@ export function Chat() {
   }, [burbujas.length, pensando]);
 
   function empezar() {
-    setEstado({ empezado: true, burbujas: [siguiente({})], perfil: {} });
+    setEstado({ ...INICIAL, empezado: true, burbujas: [siguiente({})] });
+  }
+
+  function alternarComparar(id: string) {
+    setEstado((e) => {
+      if (e.comparar.includes(id)) return { ...e, comparar: e.comparar.filter((x) => x !== id) };
+      return e.comparar.length < MAX_COMPARAR ? { ...e, comparar: [...e.comparar, id] } : e;
+    });
   }
 
   function reiniciar() {
@@ -202,7 +187,9 @@ export function Chat() {
               </>
             )}
 
-            {completo && <Resultados perfil={perfil} />}
+            {completo && (
+              <Resultados perfil={perfil} comparar={comparar} alAlternarComparar={alternarComparar} />
+            )}
           </>
         )}
         <div ref={final} />
@@ -223,6 +210,21 @@ export function Chat() {
             <SendHorizontal aria-hidden />
           </Button>
         </form>
+      )}
+
+      {completo && comparar.length > 0 && (
+        <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t bg-background px-4 py-3">
+          <span>
+            {comparar.length} de {MAX_COMPARAR} para comparar
+          </span>
+          {comparar.length > 1 ? (
+            <Link href="/comparar" className={buttonVariants()}>
+              Comparar
+            </Link>
+          ) : (
+            <span className="text-muted-foreground">Elige otra más</span>
+          )}
+        </div>
       )}
     </div>
   );

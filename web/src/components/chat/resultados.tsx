@@ -1,4 +1,5 @@
 import { TarjetaMatch } from "@/components/mascotas/tarjeta-match";
+import { MAX_COMPARAR } from "@/lib/chat/almacen";
 import { MASCOTAS } from "@/lib/catalogo/demo";
 import { rankear } from "@/lib/matching/motor";
 import type { Especie, MotivoGrave, MotivoModerado, PerfilAdoptante } from "@/lib/matching/tipos";
@@ -26,7 +27,15 @@ const AVISOS_MODERADO: Record<MotivoModerado, string> = {
 
 const PLURAL: Record<Especie, string> = { perro: "perros", gato: "gatos", conejo: "conejos" };
 
-export function Resultados({ perfil }: { perfil: PerfilAdoptante }) {
+export function Resultados({
+  perfil,
+  comparar,
+  alAlternarComparar,
+}: {
+  perfil: PerfilAdoptante;
+  comparar: string[];
+  alAlternarComparar: (id: string) => void;
+}) {
   const { riesgo, resultados, excluidas, hayBuenMatch } = rankear(perfil, MASCOTAS);
   const porAlergia = [
     ...new Set(excluidas.filter((e) => e.motivo === "alergia").map((e) => e.mascota.especie)),
@@ -70,9 +79,18 @@ export function Resultados({ perfil }: { perfil: PerfilAdoptante }) {
         </p>
       )}
 
-      {resultados.slice(0, MOSTRAR).map((resultado) => (
-        <TarjetaMatch key={resultado.mascota.id} resultado={resultado} />
-      ))}
+      {resultados.slice(0, MOSTRAR).map((resultado) => {
+        const elegida = comparar.includes(resultado.mascota.id);
+        return (
+          <TarjetaMatch
+            key={resultado.mascota.id}
+            resultado={resultado}
+            comparando={elegida}
+            puedeComparar={elegida || comparar.length < MAX_COMPARAR}
+            alComparar={() => alAlternarComparar(resultado.mascota.id)}
+          />
+        );
+      })}
     </section>
   );
 }

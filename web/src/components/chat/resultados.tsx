@@ -79,18 +79,20 @@ export function Resultados({
         </p>
       )}
 
-      {resultados.slice(0, MOSTRAR).map((resultado) => {
-        const elegida = comparar.includes(resultado.mascota.id);
-        return (
-          <TarjetaMatch
-            key={resultado.mascota.id}
-            resultado={resultado}
-            comparando={elegida}
-            puedeComparar={elegida || comparar.length < MAX_COMPARAR}
-            alComparar={() => alAlternarComparar(resultado.mascota.id)}
-          />
-        );
-      })}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {resultados.slice(0, MOSTRAR).map((resultado) => {
+          const elegida = comparar.includes(resultado.mascota.id);
+          return (
+            <TarjetaMatch
+              key={resultado.mascota.id}
+              resultado={resultado}
+              comparando={elegida}
+              puedeComparar={elegida || comparar.length < MAX_COMPARAR}
+              alComparar={() => alAlternarComparar(resultado.mascota.id)}
+            />
+          );
+        })}
+      </div>
     </section>
   );
 }

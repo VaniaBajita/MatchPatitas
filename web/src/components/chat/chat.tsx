@@ -137,11 +137,11 @@ export function Chat() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col">
-      <header className="sticky top-0 z-10 flex flex-col gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur">
-        <div className="flex items-center justify-between gap-3">
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
           <Link href="/" aria-label="MatchPatitas, ir a la portada">
-            <Image src="/logo-matchpatitas.jpg" alt="" width={658} height={494} className="h-10 w-auto" />
+            <Image src="/logo-matchpatitas.jpg" alt="" width={658} height={494} priority className="h-12 w-auto" />
           </Link>
           {empezado && (
             <Button variant="ghost" onClick={reiniciar}>
@@ -150,87 +150,105 @@ export function Chat() {
             </Button>
           )}
         </div>
-        {empezado && <BarraProgreso perfil={perfil} />}
+        {empezado && (
+          <div className="mx-auto max-w-6xl px-4 pb-3 lg:hidden">
+            <BarraProgreso perfil={perfil} />
+          </div>
+        )}
       </header>
 
-      <main className="flex flex-1 flex-col gap-3 px-4 py-4">
-        {!empezado ? (
+      {!empezado ? (
+        <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4">
           <Bienvenida alEmpezar={empezar} />
-        ) : (
-          <>
-            <div className="flex flex-col gap-3" aria-live="polite">
-              {burbujas.map((burbuja, i) => (
-                <Mensaje key={i} burbuja={burbuja} />
-              ))}
-              {pensando && (
-                <p className="max-w-[85%] self-start rounded-2xl rounded-tl-sm bg-secondary px-4 py-2.5 text-secondary-foreground">
-                  <span className="animate-pulse">Escribiendo…</span>
-                </p>
-              )}
+        </main>
+      ) : (
+        <div className="mx-auto grid w-full max-w-6xl flex-1 lg:grid-cols-[15rem_1fr] lg:gap-10 lg:px-4">
+          <aside className="hidden lg:block">
+            <div className="sticky top-24 flex flex-col gap-5 py-6">
+              <h2 className="font-bold">Tu avance</h2>
+              <BarraProgreso perfil={perfil} vertical />
+              <p className="text-sm text-muted-foreground">
+                Puedes responder con los botones o con tus palabras: la IA entiende respuestas largas.
+              </p>
             </div>
+          </aside>
 
-            {pendiente && !pensando && (
-              <>
-                {CAMPOS[pendiente].porQue && (
-                  <details className="text-sm text-muted-foreground">
-                    <summary className="cursor-pointer py-2">¿Por qué te pregunto esto?</summary>
-                    <p>{CAMPOS[pendiente].porQue}</p>
-                  </details>
+          <div className="flex min-w-0 flex-col">
+            <main className="flex flex-1 flex-col gap-3 px-4 py-4 lg:px-0 lg:py-6">
+              <div className="flex flex-col gap-3" aria-live="polite">
+                {burbujas.map((burbuja, i) => (
+                  <Mensaje key={i} burbuja={burbuja} />
+                ))}
+                {pensando && (
+                  <p className="max-w-[85%] self-start rounded-2xl rounded-tl-sm bg-secondary px-4 py-2.5 text-secondary-foreground">
+                    <span className="animate-pulse">Escribiendo…</span>
+                  </p>
                 )}
-                {conBotones && (
-                  <div className="flex flex-wrap gap-2">
-                    {opcionesDe(pendiente).map((opcion) => (
-                      <Button
-                        key={opcion.etiqueta}
-                        variant="outline"
-                        className="rounded-full"
-                        onClick={() => elegir(pendiente, opcion)}
-                      >
-                        {opcion.etiqueta}
-                      </Button>
-                    ))}
-                  </div>
-                )}
-              </>
+              </div>
+
+              {pendiente && !pensando && (
+                <>
+                  {CAMPOS[pendiente].porQue && (
+                    <details className="text-sm text-muted-foreground">
+                      <summary className="cursor-pointer py-2">¿Por qué te pregunto esto?</summary>
+                      <p>{CAMPOS[pendiente].porQue}</p>
+                    </details>
+                  )}
+                  {conBotones && (
+                    <div className="flex flex-wrap gap-2">
+                      {opcionesDe(pendiente).map((opcion) => (
+                        <Button
+                          key={opcion.etiqueta}
+                          variant="outline"
+                          className="rounded-full"
+                          onClick={() => elegir(pendiente, opcion)}
+                        >
+                          {opcion.etiqueta}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {completo && (
+                <Resultados perfil={perfil} comparar={comparar} alAlternarComparar={alternarComparar} />
+              )}
+              <div ref={final} />
+            </main>
+
+            {!completo && (
+              <form onSubmit={enviar} className="sticky bottom-0 flex gap-2 border-t bg-background px-4 py-3 lg:px-0">
+                <Input
+                  value={texto}
+                  onChange={(e) => setTexto(e.target.value)}
+                  placeholder={conBotones ? "O escribe tu respuesta…" : "Escribe tu respuesta…"}
+                  aria-label="Tu respuesta"
+                  maxLength={500}
+                  disabled={pensando}
+                  className="h-11 text-base"
+                />
+                <Button type="submit" size="icon" aria-label="Enviar" disabled={pensando || !texto.trim()}>
+                  <SendHorizontal aria-hidden />
+                </Button>
+              </form>
             )}
 
-            {completo && (
-              <Resultados perfil={perfil} comparar={comparar} alAlternarComparar={alternarComparar} />
+            {completo && comparar.length > 0 && (
+              <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t bg-background px-4 py-3 lg:px-0">
+                <span>
+                  {comparar.length} de {MAX_COMPARAR} para comparar
+                </span>
+                {comparar.length > 1 ? (
+                  <Link href="/comparar" className={buttonVariants()}>
+                    Comparar
+                  </Link>
+                ) : (
+                  <span className="text-muted-foreground">Elige otra más</span>
+                )}
+              </div>
             )}
-          </>
-        )}
-        <div ref={final} />
-      </main>
-
-      {empezado && !completo && (
-        <form onSubmit={enviar} className="sticky bottom-0 flex gap-2 border-t bg-background px-4 py-3">
-          <Input
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder={conBotones ? "O escribe tu respuesta…" : "Escribe tu respuesta…"}
-            aria-label="Tu respuesta"
-            maxLength={500}
-            disabled={pensando}
-            className="h-11 text-base"
-          />
-          <Button type="submit" size="icon" aria-label="Enviar" disabled={pensando || !texto.trim()}>
-            <SendHorizontal aria-hidden />
-          </Button>
-        </form>
-      )}
-
-      {completo && comparar.length > 0 && (
-        <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t bg-background px-4 py-3">
-          <span>
-            {comparar.length} de {MAX_COMPARAR} para comparar
-          </span>
-          {comparar.length > 1 ? (
-            <Link href="/comparar" className={buttonVariants()}>
-              Comparar
-            </Link>
-          ) : (
-            <span className="text-muted-foreground">Elige otra más</span>
-          )}
+          </div>
         </div>
       )}
     </div>
@@ -240,10 +258,10 @@ export function Chat() {
 function Bienvenida({ alEmpezar }: { alEmpezar: () => void }) {
   return (
     <div className="flex flex-1 flex-col justify-center gap-4 py-8">
-      <h1 className="text-2xl font-bold">Encontremos a tu mascota ideal</h1>
-      <p>
-        Te haré unas preguntas sobre tu hogar, tu rutina, tu experiencia y tu presupuesto. Toma
-        unos minutos, y puedes responder con los botones o escribiendo.
+      <h1 className="text-3xl font-extrabold">Encontremos a tu mascota ideal</h1>
+      <p className="text-lg">
+        Te haré unas preguntas sobre tu hogar, tu rutina, tu forma de ser, tu experiencia y tu
+        presupuesto. Toma unos minutos, y puedes responder con los botones o escribiendo.
       </p>
       <p className="text-sm text-muted-foreground">
         Usamos tus respuestas solo para recomendarte mascotas, según la Ley 29733 de Protección de

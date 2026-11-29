@@ -45,7 +45,11 @@ export function TarjetaMatch({
 
   return (
     <Card className="gap-3 pt-0">
-      <FotoMascota mascota={mascota} sizes="(min-width: 672px) 640px, 100vw" className="aspect-[4/3] w-full" />
+      <FotoMascota
+        mascota={mascota}
+        sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 100vw"
+        className="aspect-[4/3] w-full"
+      />
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div>

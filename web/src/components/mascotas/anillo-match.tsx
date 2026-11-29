@@ -16,7 +16,7 @@ export function AnilloMatch({
     <div
       role="img"
       aria-label={`${porcentaje} % de compatibilidad`}
-      className={cn("relative size-16 shrink-0", className)}
+      className={cn("relative size-[4.5rem] shrink-0", className)}
     >
       <svg viewBox="0 0 64 64" className="size-full -rotate-90" aria-hidden>
         <circle cx="32" cy="32" r={RADIO} fill="none" strokeWidth="6" className="stroke-muted" />

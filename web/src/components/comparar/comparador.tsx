@@ -33,7 +33,7 @@ export function Comparador() {
 
   if (mascotas.length === 0) {
     return (
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-10">
+      <main className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-10">
         <h1 className="text-2xl font-bold">Compara mascotas</h1>
         <p>Elige hasta 3 mascotas en tus resultados del test para verlas lado a lado.</p>
         <Link href="/chat" className={cn(buttonVariants({ variant: "cta", size: "lg" }), "self-start")}>
@@ -61,7 +61,7 @@ export function Comparador() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-6">
       <Link href="/chat" className={cn(buttonVariants({ variant: "ghost" }), "self-start")}>
         <ArrowLeft data-icon="inline-start" aria-hidden />
         Volver a mis resultados
@@ -71,7 +71,7 @@ export function Comparador() {
       <div className={cn("grid gap-x-3 gap-y-2", columnas)}>
         {mascotas.map((m, i) => (
           <div key={m.id} className="flex flex-col items-center gap-2 text-center">
-            <FotoMascota mascota={m} sizes="(min-width: 672px) 210px, 33vw" className="aspect-square w-full rounded-xl" />
+            <FotoMascota mascota={m} sizes="(min-width: 896px) 270px, 33vw" className="aspect-square w-full rounded-xl" />
             <h2 className="font-bold">{m.nombre}</h2>
             {resultados && (
               <AnilloMatch porcentaje={resultados[i].porcentaje} buenMatch={resultados[i].buenMatch} />

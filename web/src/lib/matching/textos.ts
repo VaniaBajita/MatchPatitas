@@ -86,7 +86,7 @@ function avisoDePersonalidad(p: PerfilAdoptante, m: Mascota): string {
       return "Le encanta la gente: disfruta de las visitas y las salidas";
     }
     return sociabilidad === "bajo"
-      ? `Es tímid${o(m)}: necesita un hogar tranquilo, con pocas visitas`
+      ? "Prefiere la calma: necesita un hogar tranquilo, con pocas visitas"
       : "Prefiere un hogar tranquilo, con pocas visitas";
   }
   if (NIVEL[apego] > NIVEL[p.apego]) {

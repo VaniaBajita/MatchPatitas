@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { PerfilAdoptante } from "@/lib/matching/tipos";
-import { ORDEN, type Campo, type PerfilParcial } from "./campos";
+import { BLOQUES, ORDEN, type Campo, type PerfilParcial } from "./campos";
 
 // Validan lo que llega del navegador y lo que devuelve la IA. Las descripciones
 // son las instrucciones de la IA para cada dato.
@@ -61,8 +61,15 @@ export const turnoIaSchema = z.object({
   campo: z
     .enum(ORDEN)
     .nullable()
-    .describe("El dato que preguntas en tu mensaje; null si es una pregunta de seguimiento"),
+    .describe("El dato de la lista que preguntas en tu mensaje; null si es de seguimiento o propia"),
+  tipo: z
+    .enum(["dato", "seguimiento", "propia"])
+    .describe(
+      "dato: preguntas un dato pendiente; seguimiento: profundizas en lo último que dijo; propia: una pregunta tuya sobre motivación, imprevistos, expectativas o apoyo",
+    ),
 });
+
+export type TipoPregunta = z.infer<typeof turnoIaSchema>["tipo"];
 
 export const mensajeChatSchema = z.object({
   autor: z.enum(["asistente", "persona"]),
@@ -73,8 +80,31 @@ export type MensajeChat = z.infer<typeof mensajeChatSchema>;
 export const peticionChatSchema = z.object({
   mensajes: z.array(mensajeChatSchema).min(1).max(80),
   perfil: perfilParcialSchema,
+  /** Preguntas propias que la IA ya hizo en este test, para que no repita tema. */
+  propiasHechas: z.array(z.string().max(800)).max(10).default([]),
+  /** Bloque que la persona acaba de terminar con botones: la IA toma la palabra. */
+  cierreDeBloque: z.enum(BLOQUES).nullable().default(null),
 });
 
 export type RespuestaChat =
-  | { modo: "ia"; datos: PerfilParcial; mensaje: string; campo: Campo | null }
+  | { modo: "ia"; datos: PerfilParcial; mensaje: string; campo: Campo | null; tipo: TipoPregunta }
   | { modo: "guion" };
+
+// Valoración que la IA escribe al terminar el test. Se muestra; no cambia el %.
+export const valoracionSchema = z.object({
+  preparacion: z
+    .enum(["alta", "media", "baja"])
+    .describe("Qué tan preparada está para adoptar: responsabilidad, planes ante imprevistos y expectativas realistas"),
+  resumen: z
+    .string()
+    .describe("Dos oraciones, tratando a la persona de «tú», sobre cómo encara la adopción, sin adjetivos con género"),
+  fortalezas: z.array(z.string()).describe("Hasta tres fortalezas, en frases cortas"),
+  aCuidar: z.array(z.string()).describe("Hasta tres puntos a cuidar, en tono constructivo y frases cortas"),
+  consejo: z.string().describe("Un consejo práctico y concreto para sus primeras semanas con la mascota"),
+});
+export type Valoracion = z.infer<typeof valoracionSchema>;
+
+export const peticionValoracionSchema = z.object({
+  mensajes: z.array(mensajeChatSchema).min(1).max(80),
+  perfil: perfilSchema,
+});

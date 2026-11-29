@@ -1,0 +1,69 @@
+import { contarPropias, type Burbuja, type EstadoChat } from "./almacen";
+import { CAMPOS, MAX_PREGUNTAS_PROPIAS, estaCompleto, faltantes, type PerfilParcial } from "./campos";
+import { preguntaDeConfirmacion, separarDelicados, type Delicado } from "./delicados";
+import type { RespuestaChat } from "./esquema";
+
+// Cómo avanza el test con cada respuesta: funciones puras, sin React, para
+// poder probarlas sin navegador.
+
+export const CIERRE = "¡Gracias! Con lo que me contaste, estas son las mascotas que mejor encajan contigo:";
+export const SIN_ENTENDER = "No logré entender tu respuesta. Elige una de estas opciones para seguir:";
+
+/** La siguiente pregunta pendiente, o el cierre si ya están todos los datos. */
+export function siguiente(perfil: PerfilParcial): Burbuja {
+  const [campo] = faltantes(perfil);
+  return campo
+    ? { autor: "asistente", texto: CAMPOS[campo].pregunta, campo }
+    : { autor: "asistente", texto: CIERRE };
+}
+
+export function confirmacion(delicado: Delicado): Burbuja {
+  return { autor: "asistente", texto: preguntaDeConfirmacion(delicado), confirmar: delicado };
+}
+
+/**
+ * Aplica la respuesta de la API. Sin IA: si venía de un botón se sigue con la
+ * próxima pregunta; si era texto libre, se vuelve a la pregunta con sus botones.
+ */
+export function aplicarRespuesta(e: EstadoChat, respuesta: RespuestaChat, porBoton: boolean): EstadoChat {
+  if (respuesta.modo === "guion") {
+    if (porBoton) return { ...e, burbujas: [...e.burbujas, siguiente(e.perfil)] };
+    const [campo] = faltantes(e.perfil);
+    return {
+      ...e,
+      burbujas: [...e.burbujas, { autor: "asistente", texto: SIN_ENTENDER, campo, conOpciones: true }],
+    };
+  }
+
+  // Si la IA pregunta un dato, no lo da por respondido en el mismo turno: lo
+  // dedujo, y quien responde es la persona.
+  const datos = { ...respuesta.datos };
+  if (respuesta.campo) delete datos[respuesta.campo];
+
+  const { seguros, delicados } = separarDelicados(datos);
+  const perfil = { ...e.perfil, ...seguros };
+  if (delicados.length > 0) {
+    return { ...e, perfil, porConfirmar: delicados, burbujas: [...e.burbujas, confirmacion(delicados[0])] };
+  }
+
+  const sinCupo = respuesta.tipo === "propia" && contarPropias(e.burbujas) >= MAX_PREGUNTAS_PROPIAS;
+  const sigue: Burbuja =
+    estaCompleto(perfil) || !respuesta.mensaje.trim() || sinCupo
+      ? siguiente(perfil)
+      : { autor: "asistente", texto: respuesta.mensaje, campo: respuesta.campo, tipo: respuesta.tipo };
+  return { ...e, perfil, burbujas: [...e.burbujas, sigue] };
+}
+
+/** Respuesta a «¿es así?». Si no lo es, el dato queda pendiente y se pregunta con botones. */
+export function aplicarConfirmacion(e: EstadoChat, esCorrecto: boolean): EstadoChat {
+  const [actual, ...resto] = e.porConfirmar;
+  if (!actual) return e;
+  const perfil = esCorrecto ? ({ ...e.perfil, [actual.campo]: actual.valor } as PerfilParcial) : e.perfil;
+  const sigue = resto.length > 0 ? confirmacion(resto[0]) : siguiente(perfil);
+  return {
+    ...e,
+    perfil,
+    porConfirmar: resto,
+    burbujas: [...e.burbujas, { autor: "persona", texto: esCorrecto ? "Sí, es así" : "No, no es así" }, sigue],
+  };
+}

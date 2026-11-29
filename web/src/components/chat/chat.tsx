@@ -3,43 +3,49 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { RotateCcw, SendHorizontal } from "lucide-react";
+import { RotateCcw, SendHorizontal, Sparkles } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BarraProgreso } from "@/components/chat/barra-progreso";
 import { Resultados } from "@/components/chat/resultados";
+import { TarjetaValoracion } from "@/components/chat/tarjeta-valoracion";
 import {
   INICIAL,
   MAX_COMPARAR,
   cargarEstado,
+  contarPropias,
   guardarEstado,
   type Burbuja,
 } from "@/lib/chat/almacen";
 import {
   CAMPOS,
+  MAX_PREGUNTAS_PROPIAS,
+  bloqueCompleto,
   conDato,
   estaCompleto,
-  faltantes,
   opcionesDe,
+  type Bloque,
   type Campo,
   type Opcion,
   type PerfilParcial,
 } from "@/lib/chat/campos";
-import type { RespuestaChat } from "@/lib/chat/esquema";
+import type { MensajeChat, RespuestaChat, TipoPregunta, Valoracion } from "@/lib/chat/esquema";
+import { aplicarConfirmacion, aplicarRespuesta, siguiente } from "@/lib/chat/turno";
 import { cn } from "@/lib/utils";
 
 /** La IA ve solo los últimos mensajes; no hace falta mandar más. */
 const MENSAJES_A_ENVIAR = 20;
+/** Lo que acepta la API por mensaje y por conversación. */
+const LARGO_MENSAJE = 800;
+const MENSAJES_VALORACION = 80;
 
-const CIERRE = "¡Gracias! Con lo que me contaste, estas son las mascotas que mejor encajan contigo:";
-const SIN_ENTENDER = "No logré entender tu respuesta. Elige una de estas opciones para seguir:";
+const ETIQUETA_TIPO: Partial<Record<TipoPregunta, string>> = {
+  propia: "Pregunta de la IA",
+  seguimiento: "La IA profundiza",
+};
 
-/** La siguiente pregunta pendiente, o el cierre si ya están todos los datos. */
-function siguiente(perfil: PerfilParcial): Burbuja {
-  const [campo] = faltantes(perfil);
-  return campo
-    ? { autor: "asistente", texto: CAMPOS[campo].pregunta, campo }
-    : { autor: "asistente", texto: CIERRE };
+function aMensajes(burbujas: Burbuja[]): MensajeChat[] {
+  return burbujas.map(({ autor, texto }) => ({ autor, texto: texto.slice(0, LARGO_MENSAJE) }));
 }
 
 export function Chat() {
@@ -47,11 +53,13 @@ export function Chat() {
   const [texto, setTexto] = useState("");
   const [pensando, setPensando] = useState(false);
   const final = useRef<HTMLDivElement>(null);
+  const valoracionPedida = useRef(false);
 
-  const { empezado, burbujas, perfil, comparar } = estado;
+  const { empezado, burbujas, perfil, comparar, porConfirmar, valoracion } = estado;
   const completo = estaCompleto(perfil);
+  const confirmando = porConfirmar.length > 0;
   const ultima = burbujas.at(-1);
-  const campoActual = !completo && ultima?.autor === "asistente" ? ultima.campo : undefined;
+  const campoActual = !completo && !confirmando && ultima?.autor === "asistente" ? ultima.campo : undefined;
   // Si la IA ya sacó ese dato del texto, no se repiten sus botones.
   const pendiente = campoActual && perfil[campoActual] === undefined ? campoActual : undefined;
   const abierta = pendiente !== undefined && CAMPOS[pendiente].abierta === true;
@@ -63,7 +71,23 @@ export function Chat() {
 
   useEffect(() => {
     final.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [burbujas.length, pensando]);
+  }, [burbujas.length, pensando, valoracion]);
+
+  // La valoración de la IA se pide una sola vez, al completar el test.
+  useEffect(() => {
+    if (!completo || valoracion !== undefined || valoracionPedida.current) return;
+    valoracionPedida.current = true;
+    fetch("/api/valoracion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensajes: aMensajes(burbujas.slice(-MENSAJES_VALORACION)), perfil }),
+    })
+      .then((res) => (res.ok ? res.json() : { valoracion: null }))
+      .catch(() => ({ valoracion: null }))
+      .then((datos: { valoracion: Valoracion | null }) =>
+        setEstado((e) => ({ ...e, valoracion: datos.valoracion ?? null })),
+      );
+  }, [completo, valoracion, burbujas, perfil]);
 
   function empezar() {
     setEstado({ ...INICIAL, empezado: true, burbujas: [siguiente({})] });
@@ -78,19 +102,50 @@ export function Chat() {
 
   function reiniciar() {
     if (window.confirm("¿Quieres empezar el test de nuevo? Se borrarán tus respuestas.")) {
+      valoracionPedida.current = false;
       setEstado(INICIAL);
     }
   }
 
-  function elegir(campo: Campo, opcion: Opcion<Campo>) {
-    setEstado((e) => {
-      const nuevo = conDato(e.perfil, campo, opcion.valor);
-      return {
-        ...e,
-        perfil: nuevo,
-        burbujas: [...e.burbujas, { autor: "persona", texto: opcion.etiqueta }, siguiente(nuevo)],
-      };
-    });
+  async function pedirTurno(conversacion: Burbuja[], perfilActual: PerfilParcial, cierreDeBloque: Bloque | null) {
+    setPensando(true);
+    let respuesta: RespuestaChat = { modo: "guion" };
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mensajes: aMensajes(conversacion.slice(-MENSAJES_A_ENVIAR)),
+          perfil: perfilActual,
+          propiasHechas: conversacion.filter((b) => b.tipo === "propia").map((b) => b.texto.slice(0, LARGO_MENSAJE)),
+          cierreDeBloque,
+        }),
+      });
+      if (res.ok) respuesta = await res.json();
+    } catch {
+      // Sin conexión: se sigue con botones.
+    }
+    setEstado((e) => aplicarRespuesta(e, respuesta, cierreDeBloque !== null));
+    setPensando(false);
+  }
+
+  async function elegir(campo: Campo, opcion: Opcion<Campo>) {
+    const nuevo = conDato(perfil, campo, opcion.valor);
+    const conRespuesta: Burbuja[] = [...burbujas, { autor: "persona", texto: opcion.etiqueta }];
+    const bloque = CAMPOS[campo].bloque;
+    // Al cerrar un bloque con botones la IA toma la palabra: comenta y puede
+    // hacer una pregunta propia mientras le queden.
+    const cierraBloque =
+      bloqueCompleto(nuevo, bloque) &&
+      !estaCompleto(nuevo) &&
+      contarPropias(burbujas) < MAX_PREGUNTAS_PROPIAS;
+
+    if (!cierraBloque) {
+      setEstado({ ...estado, perfil: nuevo, burbujas: [...conRespuesta, siguiente(nuevo)] });
+      return;
+    }
+    setEstado({ ...estado, perfil: nuevo, burbujas: conRespuesta });
+    await pedirTurno(conRespuesta, nuevo, bloque);
   }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -101,39 +156,11 @@ export function Chat() {
     const conMensaje: Burbuja[] = [...burbujas, { autor: "persona", texto: mensaje }];
     setEstado({ ...estado, burbujas: conMensaje });
     setTexto("");
-    setPensando(true);
+    await pedirTurno(conMensaje, perfil, null);
+  }
 
-    let respuesta: RespuestaChat = { modo: "guion" };
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mensajes: conMensaje.slice(-MENSAJES_A_ENVIAR).map(({ autor, texto }) => ({ autor, texto })),
-          perfil,
-        }),
-      });
-      if (res.ok) respuesta = await res.json();
-    } catch {
-      // Sin conexión: se sigue con botones.
-    }
-
-    setEstado((e) => {
-      if (respuesta.modo === "guion") {
-        const [campo] = faltantes(e.perfil);
-        return {
-          ...e,
-          burbujas: [...e.burbujas, { autor: "asistente", texto: SIN_ENTENDER, campo, conOpciones: true }],
-        };
-      }
-      const nuevo = { ...e.perfil, ...respuesta.datos };
-      const sigue: Burbuja =
-        estaCompleto(nuevo) || !respuesta.mensaje.trim()
-          ? siguiente(nuevo)
-          : { autor: "asistente", texto: respuesta.mensaje, campo: respuesta.campo };
-      return { ...e, perfil: nuevo, burbujas: [...e.burbujas, sigue] };
-    });
-    setPensando(false);
+  function confirmar(esCorrecto: boolean) {
+    setEstado((e) => aplicarConfirmacion(e, esCorrecto));
   }
 
   return (
@@ -186,6 +213,17 @@ export function Chat() {
                 )}
               </div>
 
+              {confirmando && !pensando && (
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" className="rounded-full" onClick={() => confirmar(true)}>
+                    Sí, es así
+                  </Button>
+                  <Button variant="outline" className="rounded-full" onClick={() => confirmar(false)}>
+                    No, no es así
+                  </Button>
+                </div>
+              )}
+
               {pendiente && !pensando && (
                 <>
                   {CAMPOS[pendiente].porQue && (
@@ -211,13 +249,21 @@ export function Chat() {
                 </>
               )}
 
+              {completo && valoracion === undefined && (
+                <p className="flex items-center gap-2 rounded-3xl bg-card p-5 shadow-sm">
+                  <Sparkles className="size-5 animate-pulse text-primary" aria-hidden />
+                  La IA está preparando tu valoración…
+                </p>
+              )}
+              {completo && valoracion && <TarjetaValoracion valoracion={valoracion} />}
+
               {completo && (
                 <Resultados perfil={perfil} comparar={comparar} alAlternarComparar={alternarComparar} />
               )}
               <div ref={final} />
             </main>
 
-            {!completo && (
+            {!completo && !confirmando && (
               <form onSubmit={enviar} className="sticky bottom-0 flex gap-2 border-t bg-background px-4 py-3 lg:px-0">
                 <Input
                   value={texto}
@@ -287,16 +333,26 @@ function Bienvenida({ alEmpezar }: { alEmpezar: () => void }) {
 
 function Mensaje({ burbuja }: { burbuja: Burbuja }) {
   const esPersona = burbuja.autor === "persona";
+  const etiqueta = burbuja.tipo ? ETIQUETA_TIPO[burbuja.tipo] : undefined;
   return (
-    <p
-      className={cn(
-        "max-w-[85%] rounded-2xl px-4 py-2.5",
-        esPersona
-          ? "self-end rounded-tr-sm bg-primary text-primary-foreground"
-          : "self-start rounded-tl-sm bg-secondary text-secondary-foreground",
+    <div className={cn("flex max-w-[85%] flex-col gap-1", esPersona ? "self-end" : "self-start")}>
+      {etiqueta && (
+        <span className="flex items-center gap-1 text-xs font-bold text-primary">
+          <Sparkles className="size-3.5" aria-hidden />
+          {etiqueta}
+        </span>
       )}
-    >
-      {burbuja.texto}
-    </p>
+      <p
+        className={cn(
+          "rounded-2xl px-4 py-2.5",
+          esPersona
+            ? "rounded-tr-sm bg-primary text-primary-foreground"
+            : "rounded-tl-sm bg-secondary text-secondary-foreground",
+          etiqueta && "ring-2 ring-primary/30",
+        )}
+      >
+        {burbuja.texto}
+      </p>
+    </div>
   );
 }

@@ -1,7 +1,9 @@
 import type { Campo, PerfilParcial } from "./campos";
+import type { Delicado } from "./delicados";
+import type { TipoPregunta, Valoracion } from "./esquema";
 
 // El test se guarda en el dispositivo para retomar donde quedó; el comparador
-// lee de aquí el perfil y las mascotas elegidas.
+// y el catálogo leen de aquí el perfil y las mascotas elegidas.
 
 export interface Burbuja {
   autor: "asistente" | "persona";
@@ -10,6 +12,10 @@ export interface Burbuja {
   campo?: Campo | null;
   /** Muestra los botones aunque la pregunta sea abierta (la IA no pudo interpretar). */
   conOpciones?: boolean;
+  /** Qué clase de pregunta hizo la IA; las propias tienen tope. */
+  tipo?: TipoPregunta;
+  /** Pide confirmar un dato delicado que interpretó la IA. */
+  confirmar?: Delicado;
 }
 
 export interface EstadoChat {
@@ -18,10 +24,20 @@ export interface EstadoChat {
   perfil: PerfilParcial;
   /** Ids de las mascotas elegidas para comparar. */
   comparar: string[];
+  /** Datos delicados que interpretó la IA y esperan confirmación, en orden. */
+  porConfirmar: Delicado[];
+  /** undefined: aún no se pidió; null: no hubo IA para hacerla. */
+  valoracion?: Valoracion | null;
 }
 
 export const MAX_COMPARAR = 3;
-export const INICIAL: EstadoChat = { empezado: false, burbujas: [], perfil: {}, comparar: [] };
+export const INICIAL: EstadoChat = {
+  empezado: false,
+  burbujas: [],
+  perfil: {},
+  comparar: [],
+  porConfirmar: [],
+};
 
 const CLAVE = "matchpatitas:test:v1";
 
@@ -40,4 +56,8 @@ export function guardarEstado(estado: EstadoChat) {
   } catch {
     // Sin almacenamiento el test sigue; solo no se podrá retomar.
   }
+}
+
+export function contarPropias(burbujas: Burbuja[]): number {
+  return burbujas.filter((b) => b.tipo === "propia").length;
 }

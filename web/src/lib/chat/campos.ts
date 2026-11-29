@@ -190,6 +190,16 @@ export const CAMPOS: { [C in Campo]: DefinicionCampo<C> } = {
 export const ORDEN = Object.keys(CAMPOS) as Campo[];
 export const BLOQUES: Bloque[] = ["Hogar", "Rutina", "Personalidad", "Experiencia", "Presupuesto"];
 
+/**
+ * Preguntas que la IA puede hacer por su cuenta en todo el test (motivación,
+ * imprevistos, expectativas, apoyo), además de los datos de la lista.
+ */
+export const MAX_PREGUNTAS_PROPIAS = 3;
+
+export function bloqueCompleto(perfil: PerfilParcial, bloque: Bloque): boolean {
+  return ORDEN.every((campo) => CAMPOS[campo].bloque !== bloque || perfil[campo] !== undefined);
+}
+
 export function opcionesDe(campo: Campo): Opcion<Campo>[] {
   return CAMPOS[campo].opciones as Opcion<Campo>[];
 }

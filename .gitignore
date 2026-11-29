@@ -5,3 +5,7 @@ desktop.ini
 
 # Editor
 .vscode/
+
+# Material del equipo que se queda solo en la PC
+/MONOGRAFIA*.docx
+/WhatsApp*

@@ -20,6 +20,15 @@ const campos = {
   tiempoActividad: z
     .enum(["bajo", "medio", "alto"])
     .describe("Tiempo diario para pasear o jugar: bajo < 30 min, medio 30–60 min, alto > 60 min"),
+  sociabilidad: z
+    .enum(["bajo", "medio", "alto"])
+    .describe("Personalidad: bajo si prefiere planes tranquilos y pocas visitas; alto si es muy social, con visitas y salidas frecuentes"),
+  apego: z
+    .enum(["bajo", "medio", "alto"])
+    .describe("Compañía que quiere de la mascota: bajo si prefiere que tenga su espacio; alto si quiere que lo siga a todos lados"),
+  paciencia: z
+    .enum(["bajo", "medio", "alto"])
+    .describe("Paciencia para enseñar y ante travesuras: bajo si se frustraría rápido; alto si tendría mucha paciencia"),
   experiencia: z
     .enum(["ninguna", "alguna", "mucha"])
     .describe("ninguna: nunca tuvo mascota; alguna: hubo mascota en su familia; mucha: se hizo cargo de una"),

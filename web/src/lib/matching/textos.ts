@@ -1,4 +1,10 @@
-import { experienciaRequerida, puntajeConviveCon, puntajeNinos } from "./factores";
+import {
+  NIVEL,
+  diferenciasDePersonalidad,
+  experienciaRequerida,
+  puntajeConviveCon,
+  puntajeNinos,
+} from "./factores";
 import type { Especie, FactorId, Mascota, Nivel, PerfilAdoptante, Vivienda } from "./tipos";
 
 // Frases fijas por factor: el porcentaje y sus razones no dependen de la IA.
@@ -10,6 +16,7 @@ export const NOMBRE_FACTOR: Record<FactorId, string> = {
   experiencia: "Experiencia",
   convivencia: "Convivencia",
   presupuesto: "Presupuesto",
+  personalidad: "Personalidad",
 };
 
 const VIVIENDA: Record<Vivienda, string> = {
@@ -58,7 +65,38 @@ export function razon(id: FactorId, p: PerfilAdoptante, m: Mascota): string | nu
     }
     case "presupuesto":
       return `Sus gastos, unos S/ ${m.costoMensual} al mes, entran en tu presupuesto`;
+    case "personalidad": {
+      const trato = { bajo: `tranquil${o(m)}`, medio: "amigable", alto: "sociable" };
+      const apego = { bajo: "independiente", medio: `cariños${o(m)}`, alto: `muy apegad${o(m)}` };
+      return `Es ${trato[m.personalidad.sociabilidad]} y ${apego[m.personalidad.apego]}: va con tu forma de ser`;
+    }
   }
+}
+
+/** El rasgo en que la mascota más se aleja de la persona; ante empate, primero la paciencia. */
+function avisoDePersonalidad(p: PerfilAdoptante, m: Mascota): string {
+  const d = diferenciasDePersonalidad(p, m);
+  const { sociabilidad, apego } = m.personalidad;
+
+  if (d.paciencia >= d.sociabilidad && d.paciencia >= d.apego) {
+    return "Necesitará mucha paciencia para aprender y adaptarse";
+  }
+  if (d.sociabilidad >= d.apego) {
+    if (NIVEL[sociabilidad] > NIVEL[p.sociabilidad]) {
+      return "Le encanta la gente: disfruta de las visitas y las salidas";
+    }
+    return sociabilidad === "bajo"
+      ? `Es tímid${o(m)}: necesita un hogar tranquilo, con pocas visitas`
+      : "Prefiere un hogar tranquilo, con pocas visitas";
+  }
+  if (NIVEL[apego] > NIVEL[p.apego]) {
+    return apego === "alto"
+      ? `Es muy apegad${o(m)}: querrá estar contigo todo el tiempo`
+      : "Busca más compañía de la que imaginas";
+  }
+  return apego === "bajo"
+    ? "Es independiente: no siempre buscará tu compañía"
+    : "Es más independiente de lo que buscas";
 }
 
 /** Aviso honesto para un factor que no encaja del todo. */
@@ -89,5 +127,7 @@ export function aviso(id: FactorId, p: PerfilAdoptante, m: Mascota): string {
     }
     case "presupuesto":
       return `Sus gastos, unos S/ ${m.costoMensual} al mes, superan tu presupuesto`;
+    case "personalidad":
+      return avisoDePersonalidad(p, m);
   }
 }

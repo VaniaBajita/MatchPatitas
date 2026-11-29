@@ -10,7 +10,7 @@ import type {
   Puntaje,
 } from "./tipos";
 
-const NIVEL: Record<Nivel, number> = { bajo: 0, medio: 1, alto: 2 };
+export const NIVEL: Record<Nivel, number> = { bajo: 0, medio: 1, alto: 2 };
 const EXPERIENCIA: Record<Experiencia, number> = { ninguna: 0, alguna: 1, mucha: 2 };
 const CONVIVENCIA: Record<Convivencia, Puntaje> = { si: 1, desconocido: 0.5, no: 0 };
 
@@ -54,6 +54,19 @@ export function puntajeConviveCon(m: Mascota, especie: Especie): Puntaje {
   return CONVIVENCIA[m.conviveCon[especie]];
 }
 
+/**
+ * Cuánto se aleja la mascota de la persona en cada rasgo. Sociabilidad y apego
+ * cuentan en ambos sentidos; en paciencia solo cuenta que la persona tenga menos
+ * de la que la mascota necesita.
+ */
+export function diferenciasDePersonalidad(p: PerfilAdoptante, m: Mascota) {
+  return {
+    sociabilidad: Math.abs(NIVEL[p.sociabilidad] - NIVEL[m.personalidad.sociabilidad]),
+    apego: Math.abs(NIVEL[p.apego] - NIVEL[m.personalidad.apego]),
+    paciencia: Math.max(0, NIVEL[m.personalidad.paciencia] - NIVEL[p.paciencia]),
+  };
+}
+
 export const PUNTAJES: Record<FactorId, (p: PerfilAdoptante, m: Mascota) => Puntaje> = {
   espacio: (p, m) => porEscalones(espacioDelHogar(p), espacioQueNecesita(m)),
   tiempo: (p, m) =>
@@ -72,4 +85,10 @@ export const PUNTAJES: Record<FactorId, (p: PerfilAdoptante, m: Mascota) => Punt
       : p.presupuestoMensual >= m.costoMensual * 0.8
         ? 0.5
         : 0,
+  // Un escalón de diferencia en un solo rasgo todavía encaja.
+  personalidad: (p, m) => {
+    const d = diferenciasDePersonalidad(p, m);
+    const total = d.sociabilidad + d.apego + d.paciencia;
+    return total <= 1 ? 1 : total <= 3 ? 0.5 : 0;
+  },
 };

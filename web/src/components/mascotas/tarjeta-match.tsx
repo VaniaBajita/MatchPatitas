@@ -5,6 +5,7 @@ import {
   GraduationCap,
   House,
   Plus,
+  Smile,
   Users,
   Wallet,
   Zap,
@@ -25,6 +26,7 @@ const ICONO_FACTOR: Record<FactorId, LucideIcon> = {
   experiencia: GraduationCap,
   convivencia: Users,
   presupuesto: Wallet,
+  personalidad: Smile,
 };
 
 export function TarjetaMatch({

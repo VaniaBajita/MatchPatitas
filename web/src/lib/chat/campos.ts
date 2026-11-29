@@ -6,7 +6,7 @@ import type { PerfilAdoptante } from "@/lib/matching/tipos";
 
 export type Campo = keyof PerfilAdoptante;
 export type PerfilParcial = Partial<PerfilAdoptante>;
-export type Bloque = "Hogar" | "Rutina" | "Experiencia" | "Presupuesto";
+export type Bloque = "Hogar" | "Rutina" | "Personalidad" | "Experiencia" | "Presupuesto";
 
 export interface Opcion<C extends Campo> {
   etiqueta: string;
@@ -19,6 +19,8 @@ export interface DefinicionCampo<C extends Campo> {
   opciones: Opcion<C>[];
   /** Respuesta a «¿Por qué te pregunto esto?» en las preguntas delicadas. */
   porQue?: string;
+  /** Se responde escribiendo; los botones solo aparecen si la IA no pudo interpretar. */
+  abierta?: boolean;
 }
 
 // En el orden en que se pregunta.
@@ -78,6 +80,39 @@ export const CAMPOS: { [C in Campo]: DefinicionCampo<C> } = {
       { etiqueta: "30 a 60 minutos", valor: "medio" },
       { etiqueta: "Más de una hora", valor: "alto" },
     ],
+  },
+  sociabilidad: {
+    bloque: "Personalidad",
+    pregunta: "Ahora cuéntame un poco de ti: ¿cómo es un fin de semana ideal para ti?",
+    opciones: [
+      { etiqueta: "Tranquilo en casa", valor: "bajo" },
+      { etiqueta: "Un poco de todo", valor: "medio" },
+      { etiqueta: "Con amigos, visitas y salidas", valor: "alto" },
+    ],
+    abierta: true,
+  },
+  apego: {
+    bloque: "Personalidad",
+    pregunta:
+      "¿Te imaginas a tu mascota siguiéndote a todos lados o prefieres que tenga su propio espacio?",
+    opciones: [
+      { etiqueta: "Que tenga su espacio", valor: "bajo" },
+      { etiqueta: "Un equilibrio", valor: "medio" },
+      { etiqueta: "Que esté siempre conmigo", valor: "alto" },
+    ],
+    abierta: true,
+  },
+  paciencia: {
+    bloque: "Personalidad",
+    pregunta: "Si a tu mascota le cuesta aprender algo o hace una travesura, ¿cómo crees que reaccionarías?",
+    opciones: [
+      { etiqueta: "Me frustraría rápido", valor: "bajo" },
+      { etiqueta: "Lo intentaría con calma", valor: "medio" },
+      { etiqueta: "Le tendría toda la paciencia", valor: "alto" },
+    ],
+    porQue:
+      "Algunas mascotas llegan con miedos o malos hábitos. Saber cuánta paciencia tienes nos ayuda a no recomendarte una que te supere.",
+    abierta: true,
   },
   experiencia: {
     bloque: "Experiencia",
@@ -153,7 +188,7 @@ export const CAMPOS: { [C in Campo]: DefinicionCampo<C> } = {
 };
 
 export const ORDEN = Object.keys(CAMPOS) as Campo[];
-export const BLOQUES: Bloque[] = ["Hogar", "Rutina", "Experiencia", "Presupuesto"];
+export const BLOQUES: Bloque[] = ["Hogar", "Rutina", "Personalidad", "Experiencia", "Presupuesto"];
 
 export function opcionesDe(campo: Campo): Opcion<Campo>[] {
   return CAMPOS[campo].opciones as Opcion<Campo>[];

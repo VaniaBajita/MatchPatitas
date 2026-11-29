@@ -8,6 +8,8 @@ export interface Burbuja {
   texto: string;
   /** Dato que pregunta: sus botones se muestran mientras siga pendiente. */
   campo?: Campo | null;
+  /** Muestra los botones aunque la pregunta sea abierta (la IA no pudo interpretar). */
+  conOpciones?: boolean;
 }
 
 export interface EstadoChat {

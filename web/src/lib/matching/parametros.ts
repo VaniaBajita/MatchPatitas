@@ -2,12 +2,14 @@ import type { FactorId, MotivoModerado } from "./tipos";
 
 // Valores aprobados para el prototipo. Todo el motor los lee de aquí.
 
+// A igual peso, el orden de esta lista decide qué razones se muestran primero.
 export const PESOS: Record<FactorId, number> = {
-  espacio: 20,
   tiempo: 20,
-  energia: 20,
-  experiencia: 15,
+  personalidad: 15,
+  espacio: 15,
+  energia: 15,
   convivencia: 15,
+  experiencia: 10,
   presupuesto: 10,
 };
 

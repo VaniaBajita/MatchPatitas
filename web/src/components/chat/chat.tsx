@@ -54,6 +54,8 @@ export function Chat() {
   const campoActual = !completo && ultima?.autor === "asistente" ? ultima.campo : undefined;
   // Si la IA ya sacó ese dato del texto, no se repiten sus botones.
   const pendiente = campoActual && perfil[campoActual] === undefined ? campoActual : undefined;
+  const abierta = pendiente !== undefined && CAMPOS[pendiente].abierta === true;
+  const conBotones = pendiente !== undefined && (!abierta || ultima?.conOpciones === true);
 
   useEffect(() => {
     guardarEstado(estado);
@@ -119,7 +121,10 @@ export function Chat() {
     setEstado((e) => {
       if (respuesta.modo === "guion") {
         const [campo] = faltantes(e.perfil);
-        return { ...e, burbujas: [...e.burbujas, { autor: "asistente", texto: SIN_ENTENDER, campo }] };
+        return {
+          ...e,
+          burbujas: [...e.burbujas, { autor: "asistente", texto: SIN_ENTENDER, campo, conOpciones: true }],
+        };
       }
       const nuevo = { ...e.perfil, ...respuesta.datos };
       const sigue: Burbuja =
@@ -172,18 +177,20 @@ export function Chat() {
                     <p>{CAMPOS[pendiente].porQue}</p>
                   </details>
                 )}
-                <div className="flex flex-wrap gap-2">
-                  {opcionesDe(pendiente).map((opcion) => (
-                    <Button
-                      key={opcion.etiqueta}
-                      variant="outline"
-                      className="rounded-full"
-                      onClick={() => elegir(pendiente, opcion)}
-                    >
-                      {opcion.etiqueta}
-                    </Button>
-                  ))}
-                </div>
+                {conBotones && (
+                  <div className="flex flex-wrap gap-2">
+                    {opcionesDe(pendiente).map((opcion) => (
+                      <Button
+                        key={opcion.etiqueta}
+                        variant="outline"
+                        className="rounded-full"
+                        onClick={() => elegir(pendiente, opcion)}
+                      >
+                        {opcion.etiqueta}
+                      </Button>
+                    ))}
+                  </div>
+                )}
               </>
             )}
 
@@ -200,7 +207,7 @@ export function Chat() {
           <Input
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
-            placeholder="O escribe tu respuesta…"
+            placeholder={conBotones ? "O escribe tu respuesta…" : "Escribe tu respuesta…"}
             aria-label="Tu respuesta"
             maxLength={500}
             disabled={pensando}

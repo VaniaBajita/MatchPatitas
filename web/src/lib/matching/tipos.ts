@@ -9,7 +9,20 @@ export type Espacio = "pequeno" | "mediano" | "amplio";
 export type Experiencia = "ninguna" | "alguna" | "mucha";
 export type Convivencia = "si" | "no" | "desconocido";
 
-export interface PerfilAdoptante {
+/**
+ * Rasgos de personalidad, tomados de PawsLikeMe (confianza, independencia y
+ * enfoque; la energía ya es un factor aparte).
+ */
+export interface Personalidad {
+  /** Persona: bajo prefiere planes tranquilos, alto es muy social. Mascota: bajo es tímida, alto es sociable. */
+  sociabilidad: Nivel;
+  /** Persona: cuánta compañía quiere de la mascota. Mascota: bajo es independiente, alto es muy apegada. */
+  apego: Nivel;
+  /** Persona: la paciencia que tiene para enseñar. Mascota: la que necesita. */
+  paciencia: Nivel;
+}
+
+export interface PerfilAdoptante extends Personalidad {
   edad: number;
   vivienda: Vivienda;
   espacio: Espacio;
@@ -44,6 +57,7 @@ export interface Mascota {
   requiereExperiencia: boolean;
   /** Soles al mes: alimento, vacunas y desparasitación. */
   costoMensual: number;
+  personalidad: Personalidad;
   debesSaber?: string;
 }
 
@@ -53,7 +67,8 @@ export type FactorId =
   | "energia"
   | "experiencia"
   | "convivencia"
-  | "presupuesto";
+  | "presupuesto"
+  | "personalidad";
 
 /** 1 encaja, 0.5 encaja con ajustes, 0 no encaja. */
 export type Puntaje = 0 | 0.5 | 1;

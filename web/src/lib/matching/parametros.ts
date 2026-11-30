@@ -8,13 +8,19 @@ export const PESOS: Record<FactorId, number> = {
   personalidad: 15,
   espacio: 15,
   energia: 15,
-  convivencia: 15,
+  convivencia: 10,
+  preferencias: 10,
   experiencia: 10,
-  presupuesto: 10,
+  presupuesto: 5,
 };
 
 /** Desde este porcentaje es buen match (diagrama del Flujo 1). */
 export const UMBRAL_BUEN_MATCH = 70;
+
+/** Desde este puntaje un factor «encaja» y da una razón; debajo, se avisa. */
+export const ENCAJA = 0.8;
+/** Desde este puntaje un factor encaja «con ajustes»; debajo, no encaja. */
+export const CON_AJUSTES = 0.4;
 
 export const EDAD_MINIMA = 18;
 

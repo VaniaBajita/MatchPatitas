@@ -12,6 +12,7 @@ import { buscarMascota } from "@/lib/catalogo/demo";
 import { ENERGIA, ESPECIE, TAMANO, edadTexto } from "@/lib/catalogo/formato";
 import type { MascotaCatalogo } from "@/lib/catalogo/tipos";
 import { calcularMatch } from "@/lib/matching/motor";
+import { CON_AJUSTES, ENCAJA } from "@/lib/matching/parametros";
 import { evaluarRiesgo } from "@/lib/matching/riesgo";
 import { NOMBRE_FACTOR } from "@/lib/matching/textos";
 import type { FactorId, Puntaje } from "@/lib/matching/tipos";
@@ -19,11 +20,11 @@ import { cn } from "@/lib/utils";
 
 const COLUMNAS = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" } as const;
 
-const PUNTAJE: Record<Puntaje, { icono: LucideIcon; texto: string; clase: string }> = {
-  1: { icono: Check, texto: "Encaja", clase: "text-primary" },
-  0.5: { icono: Minus, texto: "Con ajustes", clase: "text-foreground" },
-  0: { icono: X, texto: "No encaja", clase: "text-destructive" },
-};
+function nivel(puntaje: Puntaje): { icono: LucideIcon; texto: string; clase: string } {
+  if (puntaje >= ENCAJA) return { icono: Check, texto: "Encaja", clase: "text-primary" };
+  if (puntaje >= CON_AJUSTES) return { icono: Minus, texto: "Con ajustes", clase: "text-foreground" };
+  return { icono: X, texto: "No encaja", clase: "text-destructive" };
+}
 
 export function Comparador() {
   const [{ perfil, comparar }] = useState(cargarEstado);
@@ -91,7 +92,7 @@ export function Comparador() {
               {fila(NOMBRE_FACTOR[id], (_, i) => {
                 const factor = resultados[i].factores.find((f) => f.id === id);
                 if (!factor) return null;
-                const { icono: Icono, texto, clase } = PUNTAJE[factor.puntaje];
+                const { icono: Icono, texto, clase } = nivel(factor.puntaje);
                 return (
                   <span className={cn("flex items-center gap-1", clase)}>
                     <Icono className="size-4 shrink-0" aria-hidden />

@@ -8,7 +8,15 @@ import { BLOQUES, ORDEN, type Campo, type PerfilParcial } from "./campos";
 const especie = z.enum(["perro", "gato", "conejo"]);
 
 const campos = {
-  especiesBuscadas: z.array(especie).describe("Especies que busca; [] si le da igual"),
+  especiesBuscadas: z
+    .array(especie)
+    .describe("Especies que prefiere; [] si le da igual. Es una preferencia: igual se le pueden recomendar otras"),
+  tamanosBuscados: z
+    .array(z.enum(["pequeno", "mediano", "grande"]))
+    .describe("Tamaños de adulto que prefiere; [] si le da igual"),
+  edadesBuscadas: z
+    .array(z.enum(["cachorro", "adulto", "senior"]))
+    .describe("Edades que prefiere: cachorro (menos de 1 año), adulto o senior (7 años o más); [] si le da igual"),
   vivienda: z.enum(["departamento", "casa_sin_patio", "casa_con_patio"]),
   espacio: z
     .enum(["pequeno", "mediano", "amplio"])

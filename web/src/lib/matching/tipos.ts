@@ -2,6 +2,7 @@
 
 export type Especie = "perro" | "gato" | "conejo";
 export type Tamano = "pequeno" | "mediano" | "grande";
+export type GrupoEdad = "cachorro" | "adulto" | "senior";
 /** Energía de la mascota, o tiempo diario que el adoptante tiene para ella. */
 export type Nivel = "bajo" | "medio" | "alto";
 export type Vivienda = "departamento" | "casa_sin_patio" | "casa_con_patio";
@@ -38,8 +39,10 @@ export interface PerfilAdoptante extends Personalidad {
   /** Soles al mes que puede destinar a la mascota. */
   presupuestoMensual: number;
   antecedentesAbandono: boolean;
-  /** Vacío: le da igual la especie. */
+  // Preferencias: suman puntos, pero no esconden mascotas. Vacío: le da igual.
   especiesBuscadas: Especie[];
+  tamanosBuscados: Tamano[];
+  edadesBuscadas: GrupoEdad[];
 }
 
 export interface Mascota {
@@ -68,10 +71,11 @@ export type FactorId =
   | "experiencia"
   | "convivencia"
   | "presupuesto"
-  | "personalidad";
+  | "personalidad"
+  | "preferencias";
 
-/** 1 encaja, 0.5 encaja con ajustes, 0 no encaja. */
-export type Puntaje = 0 | 0.5 | 1;
+/** De 0 (no encaja) a 1 (encaja por completo). */
+export type Puntaje = number;
 
 export interface Factor {
   id: FactorId;
@@ -100,14 +104,15 @@ export interface ResultadoMatch<M extends Mascota = Mascota> {
   porcentaje: number;
   buenMatch: boolean;
   factores: Factor[];
-  /** Hasta tres, de los factores que encajan por completo. */
+  /** Hasta tres, de los factores que encajan. */
   razones: Razon[];
   debesSaber: string | null;
 }
 
+/** Solo la alergia esconde una mascota: las preferencias solo restan puntos. */
 export interface Exclusion<M extends Mascota = Mascota> {
   mascota: M;
-  motivo: "alergia" | "especie_no_buscada";
+  motivo: "alergia";
 }
 
 export interface Ranking<M extends Mascota = Mascota> {

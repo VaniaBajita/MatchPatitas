@@ -3,7 +3,7 @@ import { progreso, type PerfilParcial } from "@/lib/chat/campos";
 
 /**
  * Vertical en el panel lateral de PC, con el detalle de cada bloque. Horizontal
- * en celular: cinco nombres no caben en 390 px, así que solo se nombra el actual.
+ * en celular: seis nombres no caben en 390 px, así que solo se nombra el actual.
  */
 export function BarraProgreso({ perfil, vertical = false }: { perfil: PerfilParcial; vertical?: boolean }) {
   const bloques = progreso(perfil);
@@ -26,7 +26,7 @@ export function BarraProgreso({ perfil, vertical = false }: { perfil: PerfilParc
   const actual = bloques.findIndex(({ hechos, total }) => hechos < total);
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="grid grid-cols-5 gap-1.5">
+      <div className="grid auto-cols-fr grid-flow-col gap-1.5">
         {bloques.map(({ bloque, hechos, total }) => (
           <Progress key={bloque} value={(hechos / total) * 100}>
             <ProgressLabel className="sr-only">{bloque}</ProgressLabel>

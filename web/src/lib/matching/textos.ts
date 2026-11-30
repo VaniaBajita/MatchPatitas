@@ -1,5 +1,7 @@
 import {
   NIVEL,
+  coincidencias,
+  diferenciaDeEnergia,
   diferenciasDePersonalidad,
   experienciaRequerida,
   puntajeConviveCon,
@@ -17,6 +19,7 @@ export const NOMBRE_FACTOR: Record<FactorId, string> = {
   convivencia: "Convivencia",
   presupuesto: "Presupuesto",
   personalidad: "Personalidad",
+  preferencias: "Lo que buscas",
 };
 
 const VIVIENDA: Record<Vivienda, string> = {
@@ -42,7 +45,7 @@ function o(m: Mascota): string {
   return m.sexo === "macho" ? "o" : "a";
 }
 
-/** Razón para un factor que encaja por completo; null si no aporta nada. */
+/** Razón para un factor que encaja; null si no aporta nada. */
 export function razon(id: FactorId, p: PerfilAdoptante, m: Mascota): string | null {
   switch (id) {
     case "espacio":
@@ -69,6 +72,10 @@ export function razon(id: FactorId, p: PerfilAdoptante, m: Mascota): string | nu
       const trato = { bajo: `tranquil${o(m)}`, medio: "amigable", alto: "sociable" };
       const apego = { bajo: "independiente", medio: `cariños${o(m)}`, alto: `muy apegad${o(m)}` };
       return `Es ${trato[m.personalidad.sociabilidad]} y ${apego[m.personalidad.apego]}: va con tu forma de ser`;
+    }
+    case "preferencias": {
+      const dijo = p.especiesBuscadas.length + p.tamanosBuscados.length + p.edadesBuscadas.length > 0;
+      return dijo ? "Es justo lo que imaginabas" : null;
     }
   }
 }
@@ -99,6 +106,14 @@ function avisoDePersonalidad(p: PerfilAdoptante, m: Mascota): string {
     : "Es más independiente de lo que buscas";
 }
 
+/** Primero lo que más pesa: la especie, luego el tamaño, luego la edad. */
+function avisoDePreferencias(p: PerfilAdoptante, m: Mascota): string {
+  const c = coincidencias(p, m);
+  if (c.especie < 1) return "No es la especie que buscabas, pero encaja con tu forma de vida";
+  if (c.tamano < 1) return "No tiene el tamaño que imaginabas";
+  return "No tiene la edad que buscabas";
+}
+
 /** Aviso honesto para un factor que no encaja del todo. */
 export function aviso(id: FactorId, p: PerfilAdoptante, m: Mascota): string {
   switch (id) {
@@ -107,7 +122,9 @@ export function aviso(id: FactorId, p: PerfilAdoptante, m: Mascota): string {
     case "tiempo":
       return `Tolera hasta ${m.horasSolaMax} horas sol${o(m)} y estarías fuera ${p.horasSola}`;
     case "energia":
-      return `Su energía es ${ENERGIA[m.energia]}: necesita más tiempo de ${actividad(m)} del que tienes`;
+      return diferenciaDeEnergia(p, m) > 0
+        ? `Tiene menos energía de la que buscas: es más bien tranquil${o(m)}`
+        : `Su energía es ${ENERGIA[m.energia]}: necesita más tiempo de ${actividad(m)} del que tienes`;
     case "experiencia":
       return m.requiereExperiencia
         ? "Necesita a alguien con experiencia"
@@ -129,5 +146,7 @@ export function aviso(id: FactorId, p: PerfilAdoptante, m: Mascota): string {
       return `Sus gastos, unos S/ ${m.costoMensual} al mes, superan tu presupuesto`;
     case "personalidad":
       return avisoDePersonalidad(p, m);
+    case "preferencias":
+      return avisoDePreferencias(p, m);
   }
 }

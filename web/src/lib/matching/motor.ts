@@ -1,5 +1,5 @@
 import { PUNTAJES, distanciaDeRitmo } from "./factores";
-import { PESOS, UMBRAL_BUEN_MATCH } from "./parametros";
+import { ENCAJA, PESOS, UMBRAL_BUEN_MATCH } from "./parametros";
 import { evaluarRiesgo } from "./riesgo";
 import { aviso, razon } from "./textos";
 import type {
@@ -31,14 +31,15 @@ export function calcularMatch<M extends Mascota>(
   const porcentaje = Math.max(0, Math.round((obtenido / PESO_TOTAL) * 100) - penalizacion);
 
   const razones = factores
-    .filter((f) => f.puntaje === 1)
+    .filter((f) => f.puntaje >= ENCAJA)
     .map((f) => ({ factor: f.id, texto: razon(f.id, perfil, mascota) }))
     .filter((r): r is Razon => r.texto !== null)
     .slice(0, 3);
 
+  // El aviso sale del factor que más puntos le quita al match.
   const peor = factores
-    .filter((f) => f.puntaje < 1)
-    .sort((a, b) => a.puntaje - b.puntaje || b.peso - a.peso)[0];
+    .filter((f) => f.puntaje < ENCAJA)
+    .sort((a, b) => b.peso * (1 - b.puntaje) - a.peso * (1 - a.puntaje))[0];
   const debesSaber = peor ? aviso(peor.id, perfil, mascota) : (mascota.debesSaber ?? null);
 
   return {
@@ -51,22 +52,13 @@ export function calcularMatch<M extends Mascota>(
   };
 }
 
-function motivoExclusion(perfil: PerfilAdoptante, mascota: Mascota): Exclusion["motivo"] | null {
-  if (perfil.alergias.includes(mascota.especie)) return "alergia";
-  if (perfil.especiesBuscadas.length > 0 && !perfil.especiesBuscadas.includes(mascota.especie)) {
-    return "especie_no_buscada";
-  }
-  return null;
-}
-
 export function rankear<M extends Mascota>(perfil: PerfilAdoptante, mascotas: M[]): Ranking<M> {
   const riesgo = evaluarRiesgo(perfil);
   const resultados: ResultadoMatch<M>[] = [];
   const excluidas: Exclusion<M>[] = [];
 
   for (const mascota of mascotas) {
-    const motivo = motivoExclusion(perfil, mascota);
-    if (motivo) excluidas.push({ mascota, motivo });
+    if (perfil.alergias.includes(mascota.especie)) excluidas.push({ mascota, motivo: "alergia" });
     else resultados.push(calcularMatch(perfil, mascota, riesgo.penalizacion));
   }
 

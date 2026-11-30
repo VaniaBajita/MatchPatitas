@@ -6,7 +6,7 @@ import type { PerfilAdoptante } from "@/lib/matching/tipos";
 
 export type Campo = keyof PerfilAdoptante;
 export type PerfilParcial = Partial<PerfilAdoptante>;
-export type Bloque = "Hogar" | "Rutina" | "Personalidad" | "Experiencia" | "Presupuesto";
+export type Bloque = "Lo que buscas" | "Hogar" | "Rutina" | "Personalidad" | "Experiencia" | "Presupuesto";
 
 export interface Opcion<C extends Campo> {
   etiqueta: string;
@@ -26,14 +26,36 @@ export interface DefinicionCampo<C extends Campo> {
 // En el orden en que se pregunta.
 export const CAMPOS: { [C in Campo]: DefinicionCampo<C> } = {
   especiesBuscadas: {
-    bloque: "Hogar",
-    pregunta: "Para empezar, ¿qué mascota te imaginas en casa?",
+    bloque: "Lo que buscas",
+    pregunta: "¿Qué mascota te imaginas en casa?",
     opciones: [
       { etiqueta: "Perro", valor: ["perro"] },
       { etiqueta: "Gato", valor: ["gato"] },
       { etiqueta: "Conejo", valor: ["conejo"] },
       { etiqueta: "Me da igual", valor: [] },
     ],
+  },
+  tamanosBuscados: {
+    bloque: "Lo que buscas",
+    pregunta: "¿De qué tamaño la imaginas cuando sea adulta?",
+    opciones: [
+      { etiqueta: "Pequeña", valor: ["pequeno"] },
+      { etiqueta: "Mediana", valor: ["mediano"] },
+      { etiqueta: "Grande", valor: ["grande"] },
+      { etiqueta: "Me da igual", valor: [] },
+    ],
+  },
+  edadesBuscadas: {
+    bloque: "Lo que buscas",
+    pregunta: "¿Prefieres un cachorro, una mascota adulta o una mayorcita?",
+    opciones: [
+      { etiqueta: "Cachorro", valor: ["cachorro"] },
+      { etiqueta: "Adulta", valor: ["adulto"] },
+      { etiqueta: "Mayorcita", valor: ["senior"] },
+      { etiqueta: "Me da igual", valor: [] },
+    ],
+    porQue:
+      "Los cachorros necesitan más tiempo y paciencia; los adultos y los mayores ya tienen su carácter formado y suelen adaptarse más rápido.",
   },
   vivienda: {
     bloque: "Hogar",
@@ -188,7 +210,7 @@ export const CAMPOS: { [C in Campo]: DefinicionCampo<C> } = {
 };
 
 export const ORDEN = Object.keys(CAMPOS) as Campo[];
-export const BLOQUES: Bloque[] = ["Hogar", "Rutina", "Personalidad", "Experiencia", "Presupuesto"];
+export const BLOQUES: Bloque[] = ["Lo que buscas", "Hogar", "Rutina", "Personalidad", "Experiencia", "Presupuesto"];
 
 /**
  * Preguntas que la IA puede hacer por su cuenta en todo el test (motivación,

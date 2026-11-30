@@ -1,4 +1,4 @@
-import type { Especie, Nivel, Tamano } from "@/lib/matching/tipos";
+import type { Especie, GrupoEdad, Nivel, Tamano } from "@/lib/matching/tipos";
 
 export const ESPECIE: Record<Especie, string> = { perro: "Perro", gato: "Gato", conejo: "Conejo" };
 export const TAMANO: Record<Tamano, string> = { pequeno: "Pequeño", mediano: "Mediano", grande: "Grande" };
@@ -23,14 +23,8 @@ export function edadTexto(meses: number): string {
   return anios === 1 ? "1 año" : `${anios} años`;
 }
 
-export type GrupoEdad = "cachorro" | "adulto" | "senior";
-
 export const GRUPO_EDAD: Record<GrupoEdad, string> = {
   cachorro: "Cachorro (menos de 1 año)",
   adulto: "Adulto (1 a 6 años)",
   senior: "Senior (7 años o más)",
 };
-
-export function grupoEdad(meses: number): GrupoEdad {
-  return meses < 12 ? "cachorro" : meses < 84 ? "adulto" : "senior";
-}

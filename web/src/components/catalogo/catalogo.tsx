@@ -8,17 +8,10 @@ import { FotoMascota } from "@/components/mascotas/foto-mascota";
 import { cargarEstado } from "@/lib/chat/almacen";
 import { estaCompleto } from "@/lib/chat/campos";
 import { MASCOTAS } from "@/lib/catalogo/demo";
-import {
-  ENERGIA,
-  ESPECIE,
-  GRUPO_EDAD,
-  TAMANO,
-  edadTexto,
-  grupoEdad,
-  type GrupoEdad,
-} from "@/lib/catalogo/formato";
+import { ENERGIA, ESPECIE, GRUPO_EDAD, TAMANO, edadTexto } from "@/lib/catalogo/formato";
+import { grupoEdad } from "@/lib/matching/factores";
 import { rankear } from "@/lib/matching/motor";
-import type { Especie, Tamano } from "@/lib/matching/tipos";
+import type { Especie, GrupoEdad, Tamano } from "@/lib/matching/tipos";
 
 const TODOS = "todos";
 const DISTRITOS = [...new Set(MASCOTAS.map((m) => m.albergue.distrito))].sort();

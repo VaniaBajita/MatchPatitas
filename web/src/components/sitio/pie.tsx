@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { Coffee } from "lucide-react";
 
 const COLUMNAS = [
   {
@@ -34,6 +36,22 @@ export function Pie() {
           <p className="text-xl font-extrabold text-primary">MatchPatitas</p>
           <p className="text-muted-foreground">Adopta con la cabeza, no solo con el corazón.</p>
           <p className="text-sm text-muted-foreground">Síguenos en TikTok, Instagram y Facebook.</p>
+          {/* Guiño para la exposición: el QR se abre solo si alguien lo busca. */}
+          <details className="mt-2 self-start rounded-2xl bg-card p-3 shadow-sm">
+            <summary className="flex cursor-pointer list-none items-center gap-2 font-bold text-primary [&::-webkit-details-marker]:hidden">
+              <Coffee className="size-5" aria-hidden />
+              ¿Te gustó? Invítanos un cafecito
+            </summary>
+            <Image
+              src="/yape-matchpatitas.png"
+              alt="Código QR de Yape para apoyar a MatchPatitas"
+              width={1008}
+              height={1347}
+              sizes="240px"
+              className="mt-3 w-60 rounded-xl"
+            />
+            <p className="mt-2 text-sm text-muted-foreground">Es voluntario: escanéalo con Yape.</p>
+          </details>
         </div>
         {COLUMNAS.map(({ titulo, enlaces }) => (
           <div key={titulo} className="flex flex-col gap-2">

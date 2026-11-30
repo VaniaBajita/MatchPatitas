@@ -10,6 +10,7 @@ const ENLACES = [
   { href: "/#seguimiento", texto: "Seguimiento" },
   { href: "/#teleconsulta", texto: "Teleconsulta y Plan" },
   { href: "/albergues", texto: "Albergues" },
+  { href: "/mis-adopciones", texto: "Mis adopciones" },
 ];
 
 export function Encabezado() {

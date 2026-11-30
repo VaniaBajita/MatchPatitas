@@ -1,8 +1,8 @@
 import type { PerfilAdoptante } from "@/lib/matching/tipos";
 
-// Lo que el test tiene que averiguar. Con IA, ella redacta las preguntas a su
-// manera y profundiza; estas preguntas y botones son las del modo sin IA y le
-// dicen a la IA qué falta. Tocar un botón guarda el dato sin consultar a la IA.
+// Lo que el test tiene que averiguar. La IA conduce la conversación: elige el
+// orden, redacta las preguntas y profundiza. Estas preguntas y botones le dicen
+// qué falta, son los botones rápidos de cada dato y el guion del modo sin IA.
 
 export type Campo = keyof PerfilAdoptante;
 export type PerfilParcial = Partial<PerfilAdoptante>;
@@ -217,10 +217,6 @@ export const BLOQUES: Bloque[] = ["Lo que buscas", "Hogar", "Rutina", "Personali
  * imprevistos, expectativas, apoyo), además de los datos de la lista.
  */
 export const MAX_PREGUNTAS_PROPIAS = 3;
-
-export function bloqueCompleto(perfil: PerfilParcial, bloque: Bloque): boolean {
-  return ORDEN.every((campo) => CAMPOS[campo].bloque !== bloque || perfil[campo] !== undefined);
-}
 
 export function opcionesDe(campo: Campo): Opcion<Campo>[] {
   return CAMPOS[campo].opciones as Opcion<Campo>[];

@@ -6,8 +6,17 @@ import type { RespuestaChat } from "./esquema";
 // Cómo avanza el test con cada respuesta: funciones puras, sin React, para
 // poder probarlas sin navegador.
 
+/** Primera pregunta, abierta: una sola respuesta suele llenar varios datos. */
+export const APERTURA =
+  "¡Hola! Para empezar, cuéntame un poco de ti: ¿dónde y con quién vives, y cómo es un día normal para ti?";
 export const CIERRE = "¡Gracias! Con lo que me contaste, estas son las mascotas que mejor encajan contigo:";
 export const SIN_ENTENDER = "No logré entender tu respuesta. Elige una de estas opciones para seguir:";
+export const IA_OCUPADA =
+  "La IA está atendiendo a mucha gente en este momento. Mientras tanto, elige una de estas opciones:";
+
+export function apertura(): Burbuja {
+  return { autor: "asistente", texto: APERTURA };
+}
 
 /** La siguiente pregunta pendiente, o el cierre si ya están todos los datos. */
 export function siguiente(perfil: PerfilParcial): Burbuja {
@@ -29,9 +38,10 @@ export function aplicarRespuesta(e: EstadoChat, respuesta: RespuestaChat, porBot
   if (respuesta.modo === "guion") {
     if (porBoton) return { ...e, burbujas: [...e.burbujas, siguiente(e.perfil)] };
     const [campo] = faltantes(e.perfil);
+    const texto = respuesta.ocupada ? IA_OCUPADA : SIN_ENTENDER;
     return {
       ...e,
-      burbujas: [...e.burbujas, { autor: "asistente", texto: SIN_ENTENDER, campo, conOpciones: true }],
+      burbujas: [...e.burbujas, { autor: "asistente", texto, campo, conOpciones: true }],
     };
   }
 

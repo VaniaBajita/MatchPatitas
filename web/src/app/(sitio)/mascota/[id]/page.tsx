@@ -19,7 +19,6 @@ import {
 } from "@/lib/catalogo/formato";
 import type { MascotaCatalogo } from "@/lib/catalogo/tipos";
 import type { Convivencia, Especie } from "@/lib/matching/tipos";
-import { cn } from "@/lib/utils";
 
 const CONVIVE: Record<Convivencia, string> = { si: "Sí", no: "No", desconocido: "Aún no se sabe" };
 const NINOS: Record<MascotaCatalogo["aptaNinos"], string> = {
@@ -119,9 +118,14 @@ async function Ficha({ params }: Pick<PageProps<"/mascota/[id]">, "params">) {
             </p>
           )}
 
-          <Link href="/chat" className={cn(buttonVariants({ variant: "cta", size: "lg" }), "self-start")}>
-            Ver mi compatibilidad
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link href={`/postular/${mascota.id}`} className={buttonVariants({ variant: "cta", size: "lg" })}>
+              Quiero adoptar a {nombre}
+            </Link>
+            <Link href="/chat" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              Ver mi compatibilidad
+            </Link>
+          </div>
 
           <section className="flex flex-col gap-2 rounded-3xl bg-card p-5 shadow-sm">
             <h2 className="text-xl font-bold">Personalidad</h2>

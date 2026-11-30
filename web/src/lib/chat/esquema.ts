@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { PerfilAdoptante } from "@/lib/matching/tipos";
-import { BLOQUES, ORDEN, type Campo, type PerfilParcial } from "./campos";
+import { ORDEN, type Campo, type PerfilParcial } from "./campos";
 
 // Validan lo que llega del navegador y lo que devuelve la IA. Las descripciones
 // son las instrucciones de la IA para cada dato.
@@ -90,15 +90,15 @@ export const peticionChatSchema = z.object({
   perfil: perfilParcialSchema,
   /** Preguntas propias que la IA ya hizo en este test, para que no repita tema. */
   propiasHechas: z.array(z.string().max(800)).max(10).default([]),
-  /** Bloque que la persona acaba de terminar con botones: la IA toma la palabra. */
-  cierreDeBloque: z.enum(BLOQUES).nullable().default(null),
 });
 
 export type RespuestaChat =
   | { modo: "ia"; datos: PerfilParcial; mensaje: string; campo: Campo | null; tipo: TipoPregunta }
-  | { modo: "guion" };
+  /** Sin IA. «ocupada»: hay IA, pero pasó su tope de consultas por ahora. */
+  | { modo: "guion"; ocupada?: boolean };
 
-// Valoración que la IA escribe al terminar el test. Se muestra; no cambia el %.
+// Valoración y recomendación que la IA escribe al terminar el test. Se
+// muestran; no cambian ningún porcentaje.
 export const valoracionSchema = z.object({
   preparacion: z
     .enum(["alta", "media", "baja"])
@@ -110,7 +110,37 @@ export const valoracionSchema = z.object({
   aCuidar: z.array(z.string()).describe("Hasta tres puntos a cuidar, en tono constructivo y frases cortas"),
   consejo: z.string().describe("Un consejo práctico y concreto para sus primeras semanas con la mascota"),
 });
-export type Valoracion = z.infer<typeof valoracionSchema>;
+
+/**
+ * La IA elige solo entre las candidatas que le pasa la fórmula. Antes de elegir
+ * escribe qué quiere hacer la persona y qué especies pueden hacerlo: sin ese
+ * paso se quedaba con la primera de la lista aunque fuera un gato para alguien
+ * que sale a correr.
+ */
+export function conRecomendacionSchema(candidatas: [string, ...string[]]) {
+  return valoracionSchema.extend({
+    recomendacion: z.object({
+      loQueQuiereHacer: z
+        .string()
+        .describe("En una frase: qué quiere hacer la persona con su mascota, según la conversación"),
+      especiesQuePuedenHacerlo: z
+        .array(especie)
+        .describe("Especies que de verdad pueden acompañarla en eso (un gato o un conejo no salen a correr); todas si nada lo limita"),
+      mascotaId: z
+        .enum(candidatas)
+        .describe("La candidata de una de esas especies que mejor encaja; si hay varias, la de mayor porcentaje"),
+      motivo: z
+        .string()
+        .describe("Dos oraciones, tratando de «tú», con lo que la persona te contó, sobre por qué esa mascota"),
+    }),
+  });
+}
+
+export interface Recomendacion {
+  mascotaId: string;
+  motivo: string;
+}
+export type Valoracion = z.infer<typeof valoracionSchema> & { recomendacion?: Recomendacion };
 
 export const peticionValoracionSchema = z.object({
   mensajes: z.array(mensajeChatSchema).min(1).max(80),

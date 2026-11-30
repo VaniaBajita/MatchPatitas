@@ -4,7 +4,9 @@
 // una tabla y quedará firme.
 
 const VENTANA_MS = 60 * 60 * 1000;
-const POR_HORA = Number(process.env.IA_LIMITE_POR_HORA) || 60;
+// Un test gasta unas 15 consultas; en la exposición varias personas comparten
+// el mismo wifi y salen con la misma IP.
+const POR_HORA = Number(process.env.IA_LIMITE_POR_HORA) || 120;
 /** Por encima de esta cantidad de visitantes se limpian los que ya no cuentan. */
 const MAX_CLAVES = 5000;
 

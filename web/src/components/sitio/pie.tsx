@@ -12,6 +12,7 @@ const COLUMNAS = [
   {
     titulo: "Después de adoptar",
     enlaces: [
+      { href: "/mis-adopciones", texto: "Mis adopciones" },
       { href: "/#seguimiento", texto: "Seguimiento de 90 días" },
       { href: "/#teleconsulta", texto: "Teleconsulta y Plan" },
     ],

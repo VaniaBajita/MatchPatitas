@@ -1,5 +1,5 @@
 import { contarPropias, type Burbuja, type EstadoChat } from "./almacen";
-import { CAMPOS, MAX_PREGUNTAS_PROPIAS, estaCompleto, faltantes, type PerfilParcial } from "./campos";
+import { CAMPOS, MAX_PREGUNTAS_PROPIAS, estaCompleto, faltantes, type Campo, type PerfilParcial } from "./campos";
 import { preguntaDeConfirmacion, separarDelicados, type Delicado } from "./delicados";
 import type { RespuestaChat } from "./esquema";
 
@@ -24,6 +24,19 @@ export function siguiente(perfil: PerfilParcial): Burbuja {
   return campo
     ? { autor: "asistente", texto: CAMPOS[campo].pregunta, campo }
     : { autor: "asistente", texto: CIERRE };
+}
+
+/**
+ * Datos pendientes que ya se preguntaron y la persona contestó con sus
+ * palabras: la IA a veces seguía de largo sin anotarlos y al final había que
+ * volver a preguntarlos. Se le pasan para que los anote de ahí.
+ */
+export function respuestasSinAnotar(burbujas: Burbuja[], perfil: PerfilParcial): { campo: Campo; respuesta: string }[] {
+  return faltantes(perfil).flatMap((campo) => {
+    const i = burbujas.findLastIndex((b) => b.autor === "asistente" && b.campo === campo);
+    const respuesta = i >= 0 ? burbujas[i + 1] : undefined;
+    return respuesta?.autor === "persona" ? [{ campo, respuesta: respuesta.texto }] : [];
+  });
 }
 
 /** Una pregunta, o una invitación a contar («cuéntame…»). */

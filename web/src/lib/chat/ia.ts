@@ -1,13 +1,16 @@
 import { google } from "@ai-sdk/google";
 import { generateText, Output } from "ai";
-import { CAMPOS, MAX_PREGUNTAS_PROPIAS, ORDEN, faltantes, type PerfilParcial } from "./campos";
+import { CAMPOS, MAX_PREGUNTAS_PROPIAS, ORDEN, faltantes, type Campo, type PerfilParcial } from "./campos";
 import { turnoIaSchema, type MensajeChat, type RespuestaChat } from "./esquema";
 
 // Flash-Lite: en el nivel gratuito de Gemini es el que más consultas diarias permite.
 export const MODELO = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 
-/** Mensajes recientes que ve la IA: alcanzan para seguir el hilo sin gastar de más. */
-const HISTORIAL = 16;
+/**
+ * Mensajes que ve la IA: la conversación entera (un test ronda los 40). Con
+ * menos, al final ya no veía respuestas del principio y volvía a pedirlas.
+ */
+const HISTORIAL = 60;
 /** Le toca una pregunta propia por cada tantos datos reunidos. */
 const DATOS_POR_PROPIA = 5;
 
@@ -34,6 +37,7 @@ Preguntas propias:
 
 Cómo llenar «datos»:
 - Anota solo lo que la persona dijo con claridad. Lo que no dijo va en null; no supongas.
+- Revisa toda la conversación, no solo el último mensaje: si la persona ya respondió algún dato pendiente, aunque haya sido varios mensajes atrás o al contestar otra pregunta, anótalo ahora y no lo vuelvas a preguntar.
 - Si su respuesta corrige o precisa un dato que ya tienes, devuelve el valor corregido. Por ejemplo, si cuenta que alguien más se queda en casa, recalcula las horas que la mascota pasaría sola.
 - En las listas usa [] cuando dijo que no hay ninguna o que le da igual, y null si no habló del tema.
 - Convierte lo que diga a un número cuando el dato lo pida: horas sola al día, soles al mes, edad en años.`;
@@ -42,9 +46,15 @@ export async function turnoConIa(
   mensajes: MensajeChat[],
   perfil: PerfilParcial,
   propiasHechas: string[],
+  respondidos: { campo: Campo; respuesta: string }[],
 ): Promise<RespuestaChat> {
   const quedan = Math.max(0, MAX_PREGUNTAS_PROPIAS - propiasHechas.length);
   const faltan = faltantes(perfil);
+  // Sin este aviso, a veces seguía de largo sin anotar la respuesta y al final la volvía a pedir.
+  const porAnotar =
+    respondidos.length > 0
+      ? `Datos pendientes que ya preguntaste y la persona respondió con sus palabras. Anótalos ahora a partir de su respuesta y no los vuelvas a preguntar (si la respuesta no alcanza para decidir, déjalo en null):\n${respondidos.map((r) => `- ${r.campo}: «${r.respuesta}»`).join("\n")}`
+      : null;
   const pendientes = faltan.map((campo) => `- ${campo}: ${CAMPOS[campo].pregunta}`).join("\n");
   // Sin un ritmo fijo, la IA siempre prefiere el siguiente dato y nunca hace
   // las suyas: le toca una cada tantos datos reunidos, nunca dos seguidas.
@@ -71,6 +81,7 @@ export async function turnoConIa(
     prompt: [
       `Datos que ya tienes: ${JSON.stringify(perfil)}`,
       `Faltan ${faltan.length} datos; pregúntalos en el orden que tú elijas:\n${pendientes}`,
+      porAnotar,
       `Preguntas propias que te quedan: ${quedan} de ${MAX_PREGUNTAS_PROPIAS}.`,
       hechas,
       toca,

@@ -27,13 +27,20 @@ import {
   type PerfilParcial,
 } from "@/lib/chat/campos";
 import type { MensajeChat, RespuestaChat, TipoPregunta, Valoracion } from "@/lib/chat/esquema";
-import { APERTURA, apertura, aplicarConfirmacion, aplicarRespuesta, siguiente } from "@/lib/chat/turno";
+import {
+  APERTURA,
+  apertura,
+  aplicarConfirmacion,
+  aplicarRespuesta,
+  respuestasSinAnotar,
+  siguiente,
+} from "@/lib/chat/turno";
 import { MASCOTAS } from "@/lib/catalogo/demo";
 import { rankear } from "@/lib/matching/motor";
 import { cn } from "@/lib/utils";
 
-/** La IA ve solo los últimos mensajes; no hace falta mandar más. */
-const MENSAJES_A_ENVIAR = 20;
+/** La conversación entera: la IA revisa todo para no volver a preguntar lo ya respondido. */
+const MENSAJES_A_ENVIAR = 60;
 /** Lo que acepta la API por mensaje y por conversación. */
 const LARGO_MENSAJE = 800;
 const MENSAJES_VALORACION = 80;
@@ -147,6 +154,10 @@ export function Chat() {
           propiasHechas: conversacion
             .filter((b) => b.tipo === "propia")
             .map((b) => b.texto.slice(0, LARGO_MENSAJE)),
+          respondidos: respuestasSinAnotar(conversacion, perfilActual).map((r) => ({
+            ...r,
+            respuesta: r.respuesta.slice(0, LARGO_MENSAJE),
+          })),
         }),
       });
       if (res.ok) respuesta = await res.json();

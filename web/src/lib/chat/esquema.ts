@@ -90,6 +90,11 @@ export const peticionChatSchema = z.object({
   perfil: perfilParcialSchema,
   /** Preguntas propias que la IA ya hizo en este test, para que no repita tema. */
   propiasHechas: z.array(z.string().max(800)).max(10).default([]),
+  /** Datos pendientes ya preguntados, con lo que respondió la persona, para que la IA los anote. */
+  respondidos: z
+    .array(z.object({ campo: z.enum(ORDEN), respuesta: z.string().max(800) }))
+    .max(ORDEN.length)
+    .default([]),
 });
 
 export type RespuestaChat =

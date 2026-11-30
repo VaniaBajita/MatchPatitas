@@ -14,9 +14,9 @@ export async function POST(request: Request) {
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) return Response.json({ modo: "guion" } satisfies RespuestaChat);
   if (!consumirIa(ipDe(request))) return Response.json({ modo: "guion", ocupada: true } satisfies RespuestaChat);
 
-  const { mensajes, perfil, propiasHechas } = peticion.data;
+  const { mensajes, perfil, propiasHechas, respondidos } = peticion.data;
   try {
-    return Response.json(await turnoConIa(mensajes, perfil, propiasHechas));
+    return Response.json(await turnoConIa(mensajes, perfil, propiasHechas, respondidos));
   } catch (error) {
     console.error("Chat con IA:", error);
     return Response.json({ modo: "guion", ocupada: iaSaturada(error) } satisfies RespuestaChat);

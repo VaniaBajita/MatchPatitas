@@ -1,16 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { Cuenta } from "@/components/sitio/cuenta";
 import { MenuMovil } from "@/components/sitio/menu-movil";
 import { cn } from "@/lib/utils";
 
+// «Mis adopciones» y el panel del albergue van en el menú de la cuenta.
 const ENLACES = [
   { href: "/mascotas", texto: "Mascotas" },
   { href: "/#como-funciona", texto: "Cómo funciona" },
   { href: "/#seguimiento", texto: "Seguimiento" },
   { href: "/#teleconsulta", texto: "Teleconsulta y Plan" },
   { href: "/albergues", texto: "Albergues" },
-  { href: "/mis-adopciones", texto: "Mis adopciones" },
 ];
 
 export function Encabezado() {
@@ -29,6 +30,9 @@ export function Encabezado() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <div className="hidden lg:block">
+            <Cuenta />
+          </div>
           <Link href="/chat" className={cn(buttonVariants({ variant: "cta" }), "hidden sm:inline-flex")}>
             Encontrar mi match
           </Link>

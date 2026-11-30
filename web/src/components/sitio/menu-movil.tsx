@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { CuentaEnMenu } from "@/components/sitio/cuenta";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,7 @@ export function MenuMovil({ enlaces }: { enlaces: { href: string; texto: string 
                 </Link>
               </li>
             ))}
+            <CuentaEnMenu alElegir={cerrar} />
             <li>
               <Link href="/chat" onClick={cerrar} className={cn(buttonVariants({ variant: "cta" }), "mt-2 w-full")}>
                 Encontrar mi match

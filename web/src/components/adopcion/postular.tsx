@@ -1,19 +1,22 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Silueta } from "@/components/silueta";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Aviso, PideIngresar } from "@/components/adopcion/avisos";
 import { AnilloMatch } from "@/components/mascotas/anillo-match";
 import { FotoMascota } from "@/components/mascotas/foto-mascota";
-import { cargarSolicitudes, guardarSolicitudes } from "@/lib/adopcion/almacen";
+import { misSolicitudes, postular } from "@/lib/adopcion/datos";
 import { DISTRITOS } from "@/lib/adopcion/distritos";
+import { resumenDelTest } from "@/lib/adopcion/resumen";
 import {
-  crearSolicitud,
   validarPostulante,
   type DatosPostulante,
   type ErroresPostulante,
+  type Solicitud,
 } from "@/lib/adopcion/solicitud";
 import { cargarEstado } from "@/lib/chat/almacen";
 import { estaCompleto } from "@/lib/chat/campos";
@@ -22,49 +25,41 @@ import { buscarMascota } from "@/lib/catalogo/demo";
 import { ESPECIE, edadTexto } from "@/lib/catalogo/formato";
 import { calcularMatch } from "@/lib/matching/motor";
 import { evaluarRiesgo } from "@/lib/matching/riesgo";
-import type { PerfilAdoptante } from "@/lib/matching/tipos";
+import { useSesion } from "@/lib/supabase/sesion";
 import { cn } from "@/lib/utils";
 
 const VACIO: DatosPostulante = { nombre: "", dni: "", telefono: "", correo: "", distrito: "" };
 
-const VIVIENDA = { departamento: "Departamento", casa_sin_patio: "Casa sin patio", casa_con_patio: "Casa con patio" };
-const ACTIVIDAD = { bajo: "Menos de 30 minutos", medio: "30 a 60 minutos", alto: "Más de una hora" };
-const EXPERIENCIA = { ninguna: "Primera vez", alguna: "En casa de tu familia", mucha: "Ya te hiciste cargo de mascotas" };
-const NINOS = { no: "No", menores_de_6: "Sí, menores de 6 años", mayores_de_6: "Sí, de 6 años o más" };
-
-/** Lo que el test ya sabe: la solicitud no lo vuelve a pedir. */
-function resumen(p: PerfilAdoptante): [string, string][] {
-  return [
-    ["Vivienda", VIVIENDA[p.vivienda]],
-    ["Horas sin compañía al día", `${p.horasSola} h`],
-    ["Tiempo para paseos o juego", ACTIVIDAD[p.tiempoActividad]],
-    ["Experiencia", EXPERIENCIA[p.experiencia]],
-    ["Niños en casa", NINOS[p.ninos]],
-    ["Presupuesto mensual", `S/ ${p.presupuestoMensual}`],
-  ];
-}
-
 export function Postular({ mascotaId }: { mascotaId: string }) {
   const router = useRouter();
   const [{ perfil }] = useState(cargarEstado);
-  const [solicitudes] = useState(cargarSolicitudes);
+  const { usuario, cargando } = useSesion();
+  /** undefined mientras se leen; null si no se pudieron leer. */
+  const [previas, setPrevias] = useState<Solicitud[] | null>();
   const [datos, setDatos] = useState<DatosPostulante>(VACIO);
   const [errores, setErrores] = useState<ErroresPostulante>({});
+  const [enviando, setEnviando] = useState(false);
+  const [fallo, setFallo] = useState<string | null>(null);
   const mascota = buscarMascota(mascotaId);
 
-  if (!mascota) return null;
+  const usuarioId = usuario?.id;
+  const correoCuenta = usuario?.email ?? "";
+  useEffect(() => {
+    if (!usuarioId) return;
+    let vigente = true;
+    misSolicitudes(usuarioId).then((lista) => {
+      if (!vigente) return;
+      setPrevias(lista);
+      // Lo de su última solicitud, para no volver a pedirlo; si ya empezó a escribir, no se toca.
+      const ultima = lista?.[0]?.datos ?? { ...VACIO, correo: correoCuenta };
+      setDatos((d) => (d === VACIO ? ultima : d));
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [usuarioId, correoCuenta]);
 
-  const existente = solicitudes.find((s) => s.mascotaId === mascotaId && s.estado !== "no_avanzo");
-  if (existente) {
-    return (
-      <Aviso titulo={`Ya postulaste para adoptar a ${mascota.nombre}`}>
-        <p>Puedes ver en qué va tu solicitud en Mis adopciones.</p>
-        <Link href="/mis-adopciones" className={cn(buttonVariants({ variant: "cta" }), "self-start")}>
-          Ver mis adopciones
-        </Link>
-      </Aviso>
-    );
-  }
+  if (!mascota) return null;
 
   if (!estaCompleto(perfil)) {
     return (
@@ -80,6 +75,8 @@ export function Postular({ mascotaId }: { mascotaId: string }) {
     );
   }
 
+  // En una constante, para que el envío (otra función) lo vea como completo.
+  const perfilCompleto = perfil;
   const riesgo = evaluarRiesgo(perfil);
   if (riesgo.nivel === "grave") {
     return (
@@ -96,6 +93,30 @@ export function Postular({ mascotaId }: { mascotaId: string }) {
     );
   }
 
+  if (cargando) return <Silueta />;
+  if (!usuario) {
+    return (
+      <PideIngresar
+        titulo={`Postula para adoptar a ${mascota.nombre}`}
+        texto="Ingresa o crea tu cuenta para enviar tu solicitud y seguir en qué etapa va. Tu test ya está listo."
+        siguiente={`/postular/${mascotaId}`}
+      />
+    );
+  }
+  if (previas === undefined) return <Silueta />;
+
+  const existente = previas?.find((s) => s.mascotaId === mascotaId && s.estado !== "no_avanzo");
+  if (existente) {
+    return (
+      <Aviso titulo={`Ya postulaste para adoptar a ${mascota.nombre}`}>
+        <p>Puedes ver en qué va tu solicitud en Mis adopciones.</p>
+        <Link href="/mis-adopciones" className={cn(buttonVariants({ variant: "cta" }), "self-start")}>
+          Ver mis adopciones
+        </Link>
+      </Aviso>
+    );
+  }
+
   const match = calcularMatch(perfil, mascota, riesgo.penalizacion);
 
   function cambiar(campo: keyof DatosPostulante, valor: string) {
@@ -103,15 +124,22 @@ export function Postular({ mascotaId }: { mascotaId: string }) {
     setErrores((e) => ({ ...e, [campo]: undefined }));
   }
 
-  function enviar(evento: FormEvent<HTMLFormElement>) {
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const encontrados = validarPostulante(datos);
     if (Object.values(encontrados).some(Boolean)) {
       setErrores(encontrados);
       return;
     }
-    const nueva = crearSolicitud(mascotaId, datos, new Date());
-    guardarSolicitudes([...solicitudes, nueva]);
+    setEnviando(true);
+    setFallo(null);
+    const resultado = await postular(mascotaId, datos, match.porcentaje, perfilCompleto);
+    if (resultado === "error") {
+      setEnviando(false);
+      setFallo("No pudimos enviar tu solicitud. Revisa tu conexión e inténtalo de nuevo.");
+      return;
+    }
+    // Si ya existía (por ejemplo, desde otra pestaña), igual se ve en Mis adopciones.
     router.push("/mis-adopciones");
   }
 
@@ -134,7 +162,7 @@ export function Postular({ mascotaId }: { mascotaId: string }) {
           <h2 className="font-bold">Lo que ya sabemos de ti</h2>
           <p className="text-sm text-muted-foreground">Viene de tu test; el albergue lo verá junto a tu solicitud.</p>
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-            {resumen(perfil).map(([etiqueta, valor]) => (
+            {resumenDelTest(perfil).map(([etiqueta, valor]) => (
               <div key={etiqueta} className="contents">
                 <dt className="text-muted-foreground">{etiqueta}</dt>
                 <dd>{valor}</dd>
@@ -185,8 +213,13 @@ export function Postular({ mascotaId }: { mascotaId: string }) {
           <p className="text-sm text-muted-foreground">
             Usamos estos datos solo para tu solicitud, según la Ley 29733 de Protección de Datos Personales.
           </p>
-          <Button type="submit" variant="cta" size="lg" className="self-start">
-            Enviar solicitud
+          {fallo && (
+            <p role="alert" className="text-destructive">
+              {fallo}
+            </p>
+          )}
+          <Button type="submit" variant="cta" size="lg" className="self-start" disabled={enviando}>
+            {enviando ? "Enviando…" : "Enviar solicitud"}
           </Button>
         </form>
       </section>
@@ -201,14 +234,5 @@ function Campo({ etiqueta, error, children }: { etiqueta: string; error?: string
       {children}
       {error && <span className="text-sm font-normal text-destructive">{error}</span>}
     </label>
-  );
-}
-
-function Aviso({ titulo, children }: { titulo: string; children: React.ReactNode }) {
-  return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-14">
-      <h1 className="text-3xl font-extrabold">{titulo}</h1>
-      <div className="flex flex-col gap-4 text-lg">{children}</div>
-    </main>
   );
 }

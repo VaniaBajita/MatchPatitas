@@ -8,8 +8,11 @@ import {
   ListOrdered,
   Video,
 } from "lucide-react";
+import Link from "next/link";
+import { FormularioAsociarse } from "@/components/albergues/formulario-asociarse";
 import { Huellita } from "@/components/decoracion/huellita";
 import { Ola } from "@/components/decoracion/ola";
+import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Para albergues y rescatistas · MatchPatitas",
@@ -40,7 +43,7 @@ const BENEFICIOS = [
 ];
 
 const VERIFICACION = [
-  { icono: FileText, texto: "Creas la cuenta de tu organización y subes RUC o constancia, redes sociales, fotos del local y datos del responsable." },
+  { icono: FileText, texto: "Nos dejas tus datos en el formulario de abajo; luego te pedimos RUC o constancia, redes sociales y fotos del local." },
   { icono: ClipboardList, texto: "Nuestro equipo revisa los documentos y te pide corregir lo que falte." },
   { icono: Video, texto: "Agendamos una videollamada de verificación." },
   { icono: BadgeCheck, texto: "Recibes tu insignia de verificado y el acceso a tu panel." },
@@ -73,6 +76,9 @@ export default function PaginaAlbergues() {
             Publica tus mascotas en MatchPatitas: nuestro motor de compatibilidad las conecta con personas
             preparadas para cuidarlas, y te acompañamos en el seguimiento.
           </p>
+          <Link href="#asociarse" className={buttonVariants({ variant: "cta", size: "lg" })}>
+            Quiero asociarme
+          </Link>
         </div>
       </section>
       <Ola className="-mt-px rotate-180 text-naranja-suave" />
@@ -122,6 +128,16 @@ export default function PaginaAlbergues() {
         </div>
       </section>
       <Ola className="-mt-px rotate-180 text-secondary" />
+
+      <section id="asociarse" aria-labelledby="titulo-asociarse" className="mx-auto max-w-4xl scroll-mt-20 px-4 pt-14">
+        <h2 id="titulo-asociarse" className="text-2xl font-bold sm:text-3xl">
+          Quiero asociarme
+        </h2>
+        <p className="mt-3 mb-6 text-lg text-muted-foreground">
+          Déjanos los datos de tu albergue y te escribimos para empezar la verificación.
+        </p>
+        <FormularioAsociarse />
+      </section>
 
       <section id="registrar" aria-labelledby="titulo-registrar" className="mx-auto max-w-4xl scroll-mt-20 px-4 py-14">
         <h2 id="titulo-registrar" className="text-2xl font-bold sm:text-3xl">

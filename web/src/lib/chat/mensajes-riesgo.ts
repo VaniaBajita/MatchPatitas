@@ -11,6 +11,13 @@ export const PASOS_GRAVE: Record<MotivoGrave, string> = {
     "Antes de adoptar, te recomendamos conversar con un albergue sobre tenencia responsable.",
 };
 
+/** Los mismos motivos, como alerta para el albergue que revisa la solicitud. */
+export const ALERTAS_ALBERGUE: Record<MotivoModerado, string> = {
+  vivienda_no_permite: "No confirmó que su vivienda permita mascotas",
+  mucho_tiempo_sola: "La mascota pasaría más de 8 horas sola al día",
+  presupuesto_ajustado: "Presupuesto justo: menos de S/ 120 al mes",
+};
+
 export const AVISOS_MODERADO: Record<MotivoModerado, string> = {
   vivienda_no_permite: "Confirma que tu vivienda permite mascotas antes de postular.",
   mucho_tiempo_sola:

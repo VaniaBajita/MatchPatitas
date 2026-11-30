@@ -20,7 +20,7 @@ const COLUMNAS = [
   {
     titulo: "Albergues",
     enlaces: [
-      { href: "/albergues", texto: "Asociarse" },
+      { href: "/albergues#asociarse", texto: "Asociarse" },
       { href: "/albergues#registrar", texto: "Registrar mascotas" },
     ],
   },

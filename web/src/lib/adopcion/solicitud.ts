@@ -1,6 +1,8 @@
-// Solicitud de adopción (Flujo 2). Hasta conectar la base de datos vive en el
-// dispositivo y las respuestas del albergue se simulan desde la demo; estas
-// funciones puras definen qué paso puede seguir a cuál.
+// Solicitud de adopción (Flujo 2). Vive en Supabase; qué paso puede seguir a
+// cuál, y quién puede darlo, lo valida la base (privado.validar_paso en
+// supabase/migraciones/01_base.sql).
+
+import type { PerfilAdoptante } from "@/lib/matching/tipos";
 
 export type EstadoSolicitud =
   | "en_revision"
@@ -24,10 +26,13 @@ export interface Solicitud {
   mascotaId: string;
   datos: DatosPostulante;
   estado: EstadoSolicitud;
+  /** Compatibilidad y test al momento de postular. */
+  porcentaje: number;
+  perfil: PerfilAdoptante;
   /** Horarios que propone el albergue para la entrevista (ISO). */
   horarios: string[];
-  horario?: string;
-  historial: { estado: EstadoSolicitud; fecha: string }[];
+  horario: string | null;
+  creada: string;
 }
 
 /** Las cuatro etapas que ve la persona, como el seguimiento de un delivery. */
@@ -50,57 +55,15 @@ export function etapaDe(estado: EstadoSolicitud): number {
   }
 }
 
-export function crearSolicitud(mascotaId: string, datos: DatosPostulante, ahora: Date): Solicitud {
-  const fecha = ahora.toISOString();
-  return {
-    id: `${mascotaId}-${ahora.getTime()}`,
-    mascotaId,
-    datos,
-    estado: "en_revision",
-    horarios: [],
-    historial: [{ estado: "en_revision", fecha }],
-  };
-}
-
-function pasarA(s: Solicitud, estado: EstadoSolicitud, ahora: Date, cambios: Partial<Solicitud> = {}): Solicitud {
-  return { ...s, ...cambios, estado, historial: [...s.historial, { estado, fecha: ahora.toISOString() }] };
-}
-
 /** Tres horarios en los dos días siguientes, a horas de oficina en Lima (UTC−5). */
 export function horariosPropuestos(ahora: Date): string[] {
-  const dia = (sumar: number, horaLima: number, minutos = 0) => {
-    const d = new Date(ahora);
-    d.setUTCDate(d.getUTCDate() + sumar);
-    d.setUTCHours(horaLima + 5, minutos, 0, 0);
-    return d.toISOString();
-  };
+  // «Mañana» se cuenta desde la fecha de Lima: desde las 7 p. m. la fecha UTC ya es la del día siguiente.
+  const lima = new Date(ahora.getTime() - 5 * 60 * 60 * 1000);
+  const dia = (sumar: number, horaLima: number, minutos = 0) =>
+    new Date(
+      Date.UTC(lima.getUTCFullYear(), lima.getUTCMonth(), lima.getUTCDate() + sumar, horaLima + 5, minutos),
+    ).toISOString();
   return [dia(1, 10), dia(1, 18, 30), dia(2, 16)];
-}
-
-// Cada acción solo vale desde su estado; si no, la solicitud queda igual.
-
-export function preseleccionar(s: Solicitud, ahora: Date): Solicitud {
-  return s.estado === "en_revision"
-    ? pasarA(s, "entrevista_por_agendar", ahora, { horarios: horariosPropuestos(ahora) })
-    : s;
-}
-
-export function elegirHorario(s: Solicitud, horario: string, ahora: Date): Solicitud {
-  return s.estado === "entrevista_por_agendar" && s.horarios.includes(horario)
-    ? pasarA(s, "entrevista_agendada", ahora, { horario })
-    : s;
-}
-
-export function resolverEntrevista(s: Solicitud, aprobada: boolean, ahora: Date): Solicitud {
-  return s.estado === "entrevista_agendada" ? pasarA(s, aprobada ? "aprobada" : "no_avanzo", ahora) : s;
-}
-
-export function aceptarCompromiso(s: Solicitud, ahora: Date): Solicitud {
-  return s.estado === "aprobada" ? pasarA(s, "compromiso_aceptado", ahora) : s;
-}
-
-export function confirmarEntrega(s: Solicitud, ahora: Date): Solicitud {
-  return s.estado === "compromiso_aceptado" ? pasarA(s, "entregada", ahora) : s;
 }
 
 export type ErroresPostulante = Partial<Record<keyof DatosPostulante, string>>;

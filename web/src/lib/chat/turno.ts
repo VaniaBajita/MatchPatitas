@@ -26,6 +26,20 @@ export function siguiente(perfil: PerfilParcial): Burbuja {
     : { autor: "asistente", texto: CIERRE };
 }
 
+/** Una pregunta, o una invitación a contar («cuéntame…»). */
+const INVITA = /[?¿]|cu[eé]nta(me|nos)|\bdime\b|descr[ií]beme|h[aá]blame|comp[aá]rteme/i;
+
+/**
+ * La IA no siempre lleva el test a su fin: a veces se despide antes de tiempo,
+ * contesta sin preguntar nada, vuelve a preguntar algo que ya sabe o
+ * profundiza sin parar. Entonces el test quedaba trabado sin resultados.
+ */
+function avanza(r: Extract<RespuestaChat, { modo: "ia" }>, perfil: PerfilParcial, anterior?: Burbuja): boolean {
+  if (!INVITA.test(r.mensaje)) return false;
+  if (r.campo) return faltantes(perfil).includes(r.campo);
+  return !(r.tipo === "seguimiento" && anterior?.tipo === "seguimiento");
+}
+
 export function confirmacion(delicado: Delicado): Burbuja {
   return { autor: "asistente", texto: preguntaDeConfirmacion(delicado), confirmar: delicado };
 }
@@ -57,8 +71,10 @@ export function aplicarRespuesta(e: EstadoChat, respuesta: RespuestaChat, porBot
   }
 
   const sinCupo = respuesta.tipo === "propia" && contarPropias(e.burbujas) >= MAX_PREGUNTAS_PROPIAS;
+  const anterior = e.burbujas.findLast((b) => b.autor === "asistente");
+  // Si la IA no avanza, sigue el guion con el dato pendiente.
   const sigue: Burbuja =
-    estaCompleto(perfil) || !respuesta.mensaje.trim() || sinCupo
+    estaCompleto(perfil) || sinCupo || !avanza(respuesta, perfil, anterior)
       ? siguiente(perfil)
       : { autor: "asistente", texto: respuesta.mensaje, campo: respuesta.campo, tipo: respuesta.tipo };
   return { ...e, perfil, burbujas: [...e.burbujas, sigue] };

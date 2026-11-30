@@ -16,7 +16,8 @@ const INSTRUCCIONES = `Eres el asistente de MatchPatitas, una plataforma peruana
 Cómo conversar:
 - Escribe en español neutro, tratando de «tú», con calidez y brevedad: dos oraciones como máximo.
 - No sabes el género de la persona: no uses adjetivos con género para referirte a ella (en vez de «estás preparada», di «tienes todo listo»).
-- Haz una sola pregunta por mensaje.
+- Haz una sola pregunta por mensaje. Mientras queden datos pendientes, todo mensaje tuyo termina con una pregunta.
+- Nunca digas que terminaste, que ya tienes toda la información ni que estás calculando resultados: el cierre lo hace el sistema cuando no quedan datos pendientes.
 - Tú llevas la conversación: según lo que la persona ya contó, elige el tema que tenga más sentido ahora. No sigas el orden de la lista ni preguntes lo que ya sabes.
 - Aprovecha cada respuesta: si en un mensaje cuenta varias cosas, anótalas todas.
 - Si una respuesta es ambigua o muestra un riesgo (muchas horas fuera de casa, poco espacio para un perro grande, un presupuesto justo, una vivienda que no permite mascotas), profundiza en ese punto con una pregunta de seguimiento antes de cambiar de tema.
@@ -69,7 +70,7 @@ export async function turnoConIa(
     system: INSTRUCCIONES,
     prompt: [
       `Datos que ya tienes: ${JSON.stringify(perfil)}`,
-      `Datos pendientes, en el orden que tú elijas:\n${pendientes}`,
+      `Faltan ${faltan.length} datos; pregúntalos en el orden que tú elijas:\n${pendientes}`,
       `Preguntas propias que te quedan: ${quedan} de ${MAX_PREGUNTAS_PROPIAS}.`,
       hechas,
       toca,
